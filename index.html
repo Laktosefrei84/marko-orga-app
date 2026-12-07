@@ -246,6 +246,10 @@ html.locked header,html.locked main,html.locked .dock,html.locked .hnav,html.loc
 .sharebox .dlg{z-index:41}
 .sharebox .dscrim{z-index:40}
 
+/* E-Mail schreiben */
+.mailbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}
+.field.need{border-color:var(--red);box-shadow:0 0 0 2px rgba(229,72,77,.25)}
+
 /* ChatGPT */
 .gstep{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
 .gstep>b{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;margin-top:11px}
@@ -350,6 +354,7 @@ const ICON = {
 };
 const ICON_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
 const ICON_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const ICON_SEND_SMALL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="margin-right:8px"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.7.7 0 0 0-1 .8L4.5 11l9 1-9 1-2.1 6.6a.7.7 0 0 0 1 .8z"/></svg>';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const todayStr = () => P.ymd(new Date());
 
@@ -1046,9 +1051,9 @@ function openMenu() {
       <button class="mi" id="mImp">Sicherung laden <span>Datei</span></button>
       <p><b>So funktioniert’s:</b> Mikrofon antippen, reden, auf <b>Fertig</b> tippen. Marko Orga sortiert selbst: Mit Datum oder Uhrzeit → Kalender. Mit „muss“, „kaufen“, „anrufen“ usw. → To-Dos. Alles andere → Notizen.</p>
       <p><b>Erinnerungen</b> erscheinen in der App, sobald du sie öffnest. Wer ganz sicher eine Mitteilung aufs Sperrbild will: im Termin auf „Zusätzlich in den iPhone-Kalender“ tippen.</p>
-      <p><b>E-Mails:</b> Screenshot der Mail hochladen (oder den Text einfügen). Marko Orga liest ihn direkt auf dem iPhone und schlägt drei fertige Antworten vor. „Alles kopieren“ kopiert Betreff und Text zusammen – in der Mail-App einfügen, dann die erste Zeile (Betreff) ausschneiden und oben ins Betreff-Feld einfügen.</p>
+      <p><b>E-Mails:</b> Screenshot der Mail hochladen (oder den Text einfügen). Marko Orga liest ihn direkt auf dem iPhone und schlägt drei fertige Antworten vor. Antwort aussuchen, auf <b>E-Mail schreiben</b> tippen – das Mail-Programm öffnet sich mit Empfänger, Betreff und Text. Nur noch auf Senden tippen.</p>
       <p><b>Gelöschtes</b> bleibt 30 Tage im Papierkorb und kann wiederhergestellt werden.</p>
-      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.5</p>
+      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.6</p>
     </div>`);
   s.querySelector('#mClose').onclick = closeSheet;
   s.querySelector('#mTrash').onclick = openTrash;
@@ -1280,12 +1285,14 @@ function openMail(m) {
     <div class="lbl" style="margin-top:4px">Worum geht's</div>
     <div class="summary"${/Betrug/.test(m.worum) ? ' style="color:var(--red);font-weight:600"' : ''}>${esc(m.worum)}</div>
     ${m.termin ? `<div class="chbar"><button class="pill dark" id="eCal">${ICON.check} ${m.termin.frist ? 'Frist' : '„' + esc(m.termin.title) + '“'} in den Kalender</button></div>` : ''}
-    ${m.antworten.length ? `<div class="lbl">Antwort aussuchen und kopieren</div>` + m.antworten.map((a, i) => `<div class="ans" data-i="${i}">
+    ${m.antworten.length ? `<div class="lbl">An</div><input class="field" id="eTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(m.email || '')}" placeholder="E-Mail-Adresse des Empfängers">
+      <div class="lbl">Antwort aussuchen</div>` + m.antworten.map((a, i) => `<div class="ans" data-i="${i}">
         <div class="art">${esc(a.art)}</div>
         <input value="${esc(a.betreff)}" aria-label="Betreff" data-f="betreff">
         <textarea aria-label="Text" data-f="text">${esc(a.text)}</textarea>
-        <div class="copyrow"><a class="pill dark" data-mailto href="#">In Mail öffnen</a><button class="pill" data-c="all">Alles kopieren</button><button class="pill" data-c="betreff">Nur Betreff</button><button class="pill" data-c="text">Nur Text</button></div>
-      </div>`).join('') + `<div class="hint">„In Mail öffnen“ öffnet eine neue Mail mit Betreff und Text${m.email ? ' an ' + esc(m.email) : ' – die Empfänger-Adresse bitte noch eintragen'}. Vor dem Absenden kurz durchlesen.</div>`
+        <a class="btn primary mailbtn" data-mailto href="#">${ICON_SEND_SMALL} E-Mail schreiben</a>
+        <div class="copyrow"><button class="pill" data-c="all">Alles kopieren</button><button class="pill" data-c="betreff">Nur Betreff</button><button class="pill" data-c="text">Nur Text</button></div>
+      </div>`).join('') + `<div class="hint">„E-Mail schreiben“ öffnet dein Mail-Programm mit Empfänger, Betreff und Text – nur noch kurz lesen und auf Senden tippen.</div>`
       : `<div class="warn">${/Betrug/.test(m.worum) ? '<b style="color:var(--red)">Nicht antworten.</b>' : 'Hier ist keine Antwort nötig.'}</div>`}
     ${m.text ? `<div class="gpt">
         <div class="lbl">Noch besser mit ChatGPT</div>
@@ -1345,11 +1352,31 @@ function openMail(m) {
       toast(t && t.indexOf('Bitte schreib mir') >= 0 ? 'Erst in ChatGPT die Antwort kopieren' : 'Antwort hier einfügen: lange tippen → Einfügen');
     };
   }
-  s.querySelectorAll('[data-mailto]').forEach(a => {
-    const box = a.closest('.ans');
-    const upd = () => { const be = box.querySelector('[data-f=betreff]').value.trim(), tx = box.querySelector('[data-f=text]').value.trim(); a.href = 'mailto:' + encodeURIComponent(m.email || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent(be) + '&body=' + encodeURIComponent(tx); };
-    upd(); box.querySelectorAll('[data-f]').forEach(f => f.addEventListener('input', upd));
-  });
+  const toIn = s.querySelector('#eTo');
+  const validMail = v => /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(v);
+  const mailHref = box => {
+    const be = box.querySelector('[data-f=betreff]').value.trim(), tx = box.querySelector('[data-f=text]').value.trim().replace(/\r?\n/g, '\r\n');
+    const to = (toIn ? toIn.value.trim() : '');
+    return 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(be) + '&body=' + encodeURIComponent(tx);
+  };
+  const refreshLinks = () => s.querySelectorAll('[data-mailto]').forEach(a => { a.href = mailHref(a.closest('.ans')); });
+  if (toIn) toIn.addEventListener('input', () => { m.email = toIn.value.trim(); saveMails(); refreshLinks(); });
+  s.querySelectorAll('.ans [data-f]').forEach(f => f.addEventListener('input', refreshLinks));
+  s.querySelectorAll('[data-mailto]').forEach(a => a.addEventListener('click', e => {
+    const to = toIn ? toIn.value.trim() : '';
+    if (!validMail(to)) {
+      e.preventDefault();
+      toIn.focus(); toIn.classList.add('need');
+      toast(to ? 'Die E-Mail-Adresse stimmt nicht – bitte prüfen' : 'Bitte oben noch die E-Mail-Adresse eintragen');
+      return;
+    }
+    toIn.classList.remove('need');
+    a.href = mailHref(a.closest('.ans'));
+    // Antworten bleiben gespeichert, falls er zurückkommt
+    s.querySelectorAll('.ans').forEach(box => { const x = m.antworten[+box.dataset.i]; x.betreff = box.querySelector('[data-f=betreff]').value; x.text = box.querySelector('[data-f=text]').value; });
+    m.sentAt = Date.now(); saveMails();
+  }));
+  refreshLinks();
   const cal = s.querySelector('#eCal');
   if (cal) cal.onclick = () => {
     const t = m.termin;
