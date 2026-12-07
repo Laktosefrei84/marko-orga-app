@@ -42,7 +42,15 @@ h1{font-size:30px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02e
 .tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .tabs small{font-size:13px;opacity:.7;margin-left:3px}
 
-main{padding:0 18px calc(185px + env(safe-area-inset-bottom))}
+main{padding:0 18px calc(210px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:12;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);background:var(--bg);border-top:1px solid var(--line)}
+.tabbar button{position:relative;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:500;color:var(--mut);border-radius:12px}
+.tabbar svg{width:24px;height:24px}
+.tabbar button[aria-selected=true]{color:var(--ink)}
+.tabbar button[aria-selected=true] svg{stroke-width:2.6}
+.tabbar i{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--ink);color:var(--bg);font:600 11px/18px -apple-system,system-ui,sans-serif;font-style:normal}
+.tabbar i:empty{display:none}
+html.locked .tabbar{visibility:hidden}
 .group{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 4px}
 .group.first{margin-top:12px}
 ul{list-style:none;margin:0;padding:0}
@@ -70,7 +78,7 @@ ul{list-style:none;margin:0;padding:0}
 .card .ok{font-weight:600;height:32px;padding:0 4px}
 .card p{margin:2px 0 0;font-size:15px;color:var(--mut)}
 
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:18px 0 calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(to top,var(--bg) 60%,transparent);pointer-events:none}
+.dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 66px);z-index:6;display:flex;justify-content:center;padding:14px 0 10px;background:linear-gradient(to top,var(--bg) 60%,transparent);pointer-events:none}
 .mic{pointer-events:auto;width:76px;height:76px;border-radius:38px;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.22)}
 .mic svg{width:32px;height:32px}
 .mic:active{transform:scale(.95)}
@@ -145,7 +153,7 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-he
 .menu p{color:var(--mut);font-size:15px;line-height:1.5}
 
 /* Startseite: nur das Mikrofon */
-.home{min-height:calc(100dvh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
+.home{min-height:calc(100dvh - 190px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
 .bigmic{width:168px;height:168px;border-radius:84px;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 12px 40px rgba(0,0,0,.22);position:relative}
 .bigmic svg{width:64px;height:64px}
 .bigmic:active{transform:scale(.96)}
@@ -161,9 +169,9 @@ input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-he
 .back{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center}
 .back svg{width:26px;height:26px}
 .top .lefttop{display:flex;align-items:center}
-body.is-home .tabs,body.is-home .dock{display:none}
+body.is-home .dock{display:none}
 body.is-home h1{font-size:22px;color:var(--mut);font-weight:600}
-body.is-home .back{display:none}
+.back{display:none!important}
 
 /* Sperre */
 html.locked header,html.locked main,html.locked .dock,html.locked .hnav,html.locked #sheet,html.locked #scrim{visibility:hidden}
@@ -186,6 +194,20 @@ html.locked header,html.locked main,html.locked .dock,html.locked .hnav,html.loc
 .rcode{font:600 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--soft);border-radius:14px;padding:18px 10px;margin:14px 0 10px;-webkit-user-select:all;user-select:all}
 .rcok{display:flex;gap:10px;align-items:center;justify-content:center;font-size:16px;margin-top:10px}
 .rcok input{width:22px;height:22px}
+
+/* Monatsansicht */
+.month{margin:12px 0 4px;background:var(--soft);border-radius:16px;padding:6px 8px 10px;touch-action:pan-y;user-select:none}
+.mhead{display:flex;align-items:center;justify-content:space-between}
+.mtitle{font-weight:700;font-size:18px}
+.wd,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.wd span{font-size:12px;color:var(--mut);padding:4px 0}
+.grid .day{position:relative;height:44px;border-radius:12px;font-size:16px;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.grid .day em{font-style:normal;font-size:10px;line-height:8px;letter-spacing:1px;color:var(--ink)}
+.grid .day.pastd{color:var(--mut)}
+.grid .day.today{font-weight:700;box-shadow:inset 0 0 0 2px var(--ink)}
+.grid .day.sel{background:var(--ink);color:var(--bg)}
+.grid .day.sel em{color:var(--bg)}
+.month .linkbtn{display:block;margin:4px auto 0;height:32px}
 
 /* Anhänge: Notizen + Fotos */
 .att{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -250,6 +272,8 @@ html.locked header,html.locked main,html.locked .dock,html.locked .hnav,html.loc
 .mailbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}
 .field.need{border-color:var(--red);box-shadow:0 0 0 2px rgba(229,72,77,.25)}
 
+.warnbox{background:#fff4e5;color:#6b4100;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.45;margin-top:8px}
+@media (prefers-color-scheme:dark){.warnbox{background:#3a2a10;color:#ffd79a}}
 .mailwarn{color:var(--red);font-size:14px;margin-top:6px;line-height:1.4}
 .mailwarn .linkbtn{color:var(--red);font-weight:600;height:auto;font-size:14px}
 
@@ -293,7 +317,7 @@ a.pill{text-decoration:none}
 .dlg p{margin:0 0 16px;font-size:17px;line-height:1.4}
 .dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dscrim{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.35)}
-.toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 140px);background:var(--ink);color:var(--bg);border-radius:14px;padding:0 6px 0 16px;min-height:48px;display:flex;align-items:center;gap:10px;font-size:15px;width:max-content;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 190px);background:var(--ink);color:var(--bg);border-radius:14px;padding:0 6px 0 16px;min-height:48px;display:flex;align-items:center;gap:10px;font-size:15px;width:max-content;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast button{font-weight:700;height:44px;padding:0 10px}
 #sheet.on ~ #toastRoot .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
 </style>
@@ -304,14 +328,15 @@ a.pill{text-decoration:none}
     <div class="lefttop"><button class="back" id="homeBtn" aria-label="Zum Mikrofon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Marko Orga</h1></div>
     <button class="iconbtn" id="menuBtn" aria-label="Menü"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
   </div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="termin">Kalender<small id="c-termin"></small></button>
-    <button role="tab" data-tab="todo">To-Dos<small id="c-todo"></small></button>
-    <button role="tab" data-tab="notiz">Notizen<small id="c-notiz"></small></button>
-    <button role="tab" data-tab="mail">E-Mails</button>
-    <button role="tab" data-tab="pdf">PDF</button>
-  </nav>
 </header>
+<nav class="tabbar" role="tablist" id="tabbar">
+  <button role="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>Sprechen</button>
+  <button role="tab" data-tab="termin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Kalender<i id="c-termin"></i></button>
+  <button role="tab" data-tab="todo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.7 2.7L16 9.6"/></svg>To-Dos<i id="c-todo"></i></button>
+  <button role="tab" data-tab="notiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M9 11h6M9 15h6"/></svg>Notizen<i id="c-notiz"></i></button>
+  <button role="tab" data-tab="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>E-Mails</button>
+  <button role="tab" data-tab="pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg>PDF</button>
+</nav>
 
 <main id="main">
   <div id="banners"></div>
@@ -342,6 +367,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY = 'marcoorga.items.v1';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const isAndroid = /Android/i.test(navigator.userAgent);
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 const ICON = {
@@ -419,21 +445,14 @@ function renderHome() {
       <button class="bigmic" id="hMic" aria-label="Aufnehmen">${ICON.mic}</button>
       <div class="htip">Tippen und einfach losreden</div>
       <div class="hsub" id="hSub">z.&nbsp;B. „Morgen 17 Uhr Zahnarzt“</div>
-    </div>
-    <nav class="hnav">
-      <button data-go="termin"><b>${c.termin || ''}</b>Kalender</button>
-      <button data-go="todo"><b>${c.todo || ''}</b>To-Dos</button>
-      <button data-go="notiz"><b>${c.notiz || ''}</b>Notizen</button>
-      <button data-go="mail"><b></b>E-Mails</button>
-      <button data-go="pdf"><b></b>PDF</button>
-    </nav>`;
+    </div>`;
   $('#hMic').onclick = startRecording;
-  $('#list').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; showDone = false; render(); scrollTo(0, 0); });
 }
 function render() {
   document.body.classList.toggle('is-home', tab === 'home');
+  document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  ['termin', 'todo', 'notiz'].forEach(t => { const n = live().filter(i => i.type === t && !i.done).length; $('#c-' + t).textContent = n ? (n > 99 ? '99+' : n) : ''; });
   if (tab === 'home') { renderHome(); renderBanners(); return; }
-  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
   document.querySelector('.dock').classList.toggle('hide', tab === 'mail' || tab === 'pdf');
   if (tab === 'pdf') { document.querySelector('.dock').classList.add('hide'); renderPdfTab(); renderBanners(); return; }
   if (tab === 'mail') { ['termin', 'todo', 'notiz'].forEach(t => { const n = live().filter(i => i.type === t && !i.done).length; $('#c-' + t).textContent = n ? n : ''; }); renderMail(); renderBanners(); return; }
@@ -442,6 +461,13 @@ function render() {
   let h = '';
   if (tab === 'termin') {
     open.sort((a, b) => (a.date + (a.time || '00:00')).localeCompare(b.date + (b.time || '00:00')));
+    h += monthHTML(open);
+    if (selDay) {
+      const day = open.filter(i => i.date === selDay);
+      h += `<div class="group first">${esc(dayLabel(selDay))}</div>` + (day.length ? `<ul>${day.map(i => rowHTML(i, true)).join('')}</ul>` : `<div class="empty" style="padding:22px 10px">An diesem Tag ist nichts eingetragen.</div>`)
+        + `<button class="donebtn" data-act="alldays">Alle kommenden Termine zeigen</button>`;
+      $('#list').innerHTML = h; bindMonth(); renderBanners(); return;
+    }
     const t = todayStr(), past = open.filter(i => i.date < t), next = open.filter(i => i.date >= t);
     if (past.length) h += `<div class="group first">Vorbei – noch nicht abgehakt</div><ul>${past.map(i => rowHTML(i, true)).join('')}</ul>`;
     let cur = null;
@@ -464,11 +490,49 @@ function render() {
     if (showDone) h += `<ul>${done.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).map(i => rowHTML(i, tab === 'termin')).join('')}</ul>`;
   }
   $('#list').innerHTML = h;
+  if (tab === 'termin') bindMonth();
   renderBanners();
 }
-document.querySelector('.tabs').addEventListener('click', e => {
+/* ---------- Monatsansicht ---------- */
+let calMonth = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); })(), selDay = null;
+function monthHTML(open) {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1), days = new Date(y, m + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7, t = todayStr(), byDay = {};
+  open.forEach(i => { byDay[i.date] = (byDay[i.date] || 0) + 1; });
+  let cells = '';
+  for (let i = 0; i < lead; i++) cells += '<span></span>';
+  for (let d = 1; d <= days; d++) {
+    const ds = P.ymd(new Date(y, m, d)), n = byDay[ds] || 0;
+    cells += `<button class="day${ds === t ? ' today' : ''}${ds === selDay ? ' sel' : ''}${ds < t ? ' pastd' : ''}" data-day="${ds}" aria-label="${esc(dayLabel(ds))}${n ? ', ' + n + ' Termin' + (n > 1 ? 'e' : '') : ''}">${d}${n ? `<em>${n > 3 ? '•••' : '•'.repeat(n)}</em>` : ''}</button>`;
+  }
+  const title = first.toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
+  return `<div class="month" id="month">
+    <div class="mhead"><button class="iconbtn" data-mv="-1" aria-label="Voriger Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="mtitle">${esc(title)}</div>
+      <button class="iconbtn" data-mv="1" aria-label="Nächster Monat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div class="wd">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(w => `<span>${w}</span>`).join('')}</div>
+    <div class="grid">${cells}</div>
+    ${(y !== new Date().getFullYear() || m !== new Date().getMonth()) ? '<button class="linkbtn" data-mv="0">Zurück zu heute</button>' : ''}
+  </div>`;
+}
+function bindMonth() {
+  const box = $('#month'); if (!box) return;
+  const move = d => { if (d === 0) { const n = new Date(); calMonth = new Date(n.getFullYear(), n.getMonth(), 1); selDay = null; } else calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + d, 1); render(); };
+  box.querySelectorAll('[data-mv]').forEach(b => b.onclick = () => move(+b.dataset.mv));
+  box.querySelectorAll('[data-day]').forEach(b => b.onclick = () => { selDay = selDay === b.dataset.day ? null : b.dataset.day; render(); });
+  // Wischen nach links/rechts wechselt den Monat
+  let sx = null, sy = null;
+  box.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (sx == null) return; const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) move(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  const all = $('#list').querySelector('[data-act=alldays]'); if (all) all.onclick = () => { selDay = null; render(); };
+}
+document.querySelector('#tabbar').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  tab = b.dataset.tab; showDone = false;
+  if (rec && recInline) return toast('Erst die Aufnahme beenden');
+  tab = b.dataset.tab; showDone = false; if (tab === 'termin') { selDay = null; }
   render(); scrollTo(0, 0);
 });
 $('#homeBtn').addEventListener('click', () => { tab = 'home'; render(); scrollTo(0, 0); });
@@ -476,6 +540,7 @@ $('#list').addEventListener('click', e => {
   if (tab === 'mail' || tab === 'home' || tab === 'pdf') return;
   const a = e.target.closest('[data-act]'); if (!a) return;
   if (a.dataset.act === 'showdone') { showDone = !showDone; return render(); }
+  if (a.dataset.act === 'alldays') return;
   const it = items.find(i => i.id === a.closest('.row').dataset.id); if (!it) return;
   if (a.dataset.act === 'toggle') {
     it.done = !it.done; it.doneAt = it.done ? Date.now() : null; save();
@@ -596,18 +661,29 @@ class Recorder {
   constructor() { this.committed = ''; this.sess = ''; this.active = false; this.chunks = []; }
   text() { return joinT(this.committed, this.sess); }
   async start(withAudio, onText) {
-    this.onText = onText; this.active = true;
-    if (withAudio && navigator.mediaDevices && window.MediaRecorder) {
+    this.onText = onText; this.active = true; this.t0 = Date.now(); this.gotResult = false;
+    // Die Abschrift ist das Wichtigste. Auf Android belegt eine gleichzeitige Tonaufnahme das Mikrofon,
+    // dann hört die Spracherkennung nichts. Dort (und wenn es schon einmal schiefging) nur Spracherkennung.
+    const textOnly = !!SR && (isAndroid || localStorage.getItem('marcoorga.textonly') === '1');
+    if (SR) this.startSR(); else this.srErr = 'unsupported';
+    if (withAudio && !textOnly && navigator.mediaDevices && window.MediaRecorder) {
       try {
         this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const mt = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
         this.mr = new MediaRecorder(this.stream, mt ? { mimeType: mt } : undefined);
         this.mr.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
         this.mr.start(1000);
+        // Wächter: kommt nach 6 Sekunden kein Text, stört die Tonaufnahme wahrscheinlich -> abschalten
+        if (SR) this.watch = setTimeout(() => { if (this.active && !this.gotResult && this.mr) this.dropAudio(); }, 6000);
       } catch (e) { this.audioErr = e.name || 'audio'; }
     }
-    if (SR) this.startSR(); else this.srErr = 'unsupported';
     if (this.audioErr && this.srErr) throw new Error('mic');
+  }
+  dropAudio() {
+    try { if (this.mr && this.mr.state !== 'inactive') this.mr.stop(); } catch (e) {}
+    this.mr = null; this.chunks = []; this.release(); this.audioDropped = true;
+    try { localStorage.setItem('marcoorga.textonly', '1'); } catch (e) {}
+    if (this.active) { this.srErr = null; try { this.r && this.r.abort(); } catch (e) {} }
   }
   startSR() {
     const r = new SR(); r.lang = 'de-DE'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
@@ -621,9 +697,12 @@ class Recorder {
         else if (last && last.toLowerCase().startsWith(t.toLowerCase())) return;
         else parts.push(t);
       });
-      this.sess = parts.join(' '); this.onText && this.onText();
+      this.sess = parts.join(' '); if (this.sess) this.gotResult = true; this.onText && this.onText();
     };
-    r.onerror = e => { if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) this.srErr = e.error; };
+    r.onerror = e => {
+      if (e.error === 'audio-capture' && this.mr) { this.dropAudio(); return; } // Mikrofon war von der Tonaufnahme belegt
+      if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) this.srErr = e.error;
+    };
     r.onend = () => {
       this.committed = joinT(this.committed, this.sess); this.sess = '';
       if (this.active && !this.srErr) setTimeout(() => { if (this.active) { try { this.startSR(); } catch (x) {} } }, 120);
@@ -634,7 +713,7 @@ class Recorder {
     try { r.start(); } catch (e) { this.srErr = 'start'; }
   }
   async stop() {
-    this.active = false;
+    this.active = false; clearTimeout(this.watch);
     const srDone = new Promise(res => { this.endRes = res; setTimeout(res, 1500); });
     try { this.r && this.r.stop(); } catch (e) {}
     let blob = null;
@@ -743,6 +822,7 @@ function bindForm(root, d, onChange) {
   });
 }
 function applyParse(d) {
+  if (!d.text.trim()) { if (!d.manual.title) d.title = ''; if (!d.manual.type) d.type = 'notiz'; return; }
   const p = P.parse(d.text);
   if (!d.manual.type) d.type = p.type;
   if (!d.manual.title) d.title = p.title;
@@ -792,7 +872,7 @@ function openReview(text, blob, ms, srErr) {
   const paintTr = () => {
     if (editMode) {
       trBox.innerHTML = `<textarea id="trEdit" placeholder="Hier tippen – oder auf der Tastatur das Mikrofon antippen und diktieren.">${esc(d.text)}</textarea>
-        ${!text && srErr ? `<div class="hint">${srErr === 'service-not-allowed' || srErr === 'not-allowed' ? 'Die Spracherkennung ist auf diesem iPhone ausgeschaltet. Einschalten: Einstellungen → Allgemein → Tastatur → „Diktierfunktion aktivieren“. Bis dahin: ' : 'Die automatische Abschrift hat hier nicht geklappt. '}Auf der iPhone-Tastatur unten rechts das Mikrofon antippen – dann diktierst du direkt ins Feld.</div>` : ''}
+        ${!text ? `<div class="warnbox"><b>Ich habe leider nichts verstanden.</b> ${srErr === 'service-not-allowed' || srErr === 'not-allowed' ? (isAndroid ? 'Die Spracherkennung ist blockiert – bitte in Chrome das Mikrofon für diese Seite erlauben. ' : 'Die Spracherkennung ist ausgeschaltet. Einschalten: Einstellungen → Allgemein → Tastatur → „Diktierfunktion aktivieren“. ') : 'Tipp auf <b>Neu aufnehmen</b> und sprich etwas lauter – oder tippe hier ins Feld. '}Auf der Tastatur gibt es auch ein Mikrofon zum Diktieren.</div>` : ''}
         ${d.text ? '<button class="linkbtn" id="trDone">Fertig mit Tippen</button>' : ''}`;
       const ta = trBox.querySelector('#trEdit');
       ta.oninput = () => { d.text = ta.value; reparse(); };
@@ -839,7 +919,7 @@ function openReview(text, blob, ms, srErr) {
     cleanup(); closeSheet(); setTimeout(startRecording, 280);
   };
   s.querySelector('#rvSave').onclick = async () => {
-    if (!d.text.trim() && !d.manual.title) return toast('Es gibt noch keinen Text – bitte sprechen oder tippen');
+    if (!d.text.trim() && !(d.title || '').trim()) { const ta = s.querySelector('#trEdit'); if (ta) ta.focus(); return toast('Es gibt noch keinen Text – bitte tippen oder neu aufnehmen'); }
     const it = {
       id: uid(), type: d.type, title: (d.title || '').trim() || (d.type === 'termin' ? 'Termin' : d.type === 'todo' ? 'To-Do' : 'Notiz'),
       detail: d.detail || '', text: d.text.trim(), date: d.type === 'termin' ? d.date : null, time: d.type === 'termin' ? d.time : null,
@@ -1056,7 +1136,7 @@ function openMenu() {
       <p><b>Erinnerungen</b> erscheinen in der App, sobald du sie öffnest. Wer ganz sicher eine Mitteilung aufs Sperrbild will: im Termin auf „Zusätzlich in den iPhone-Kalender“ tippen.</p>
       <p><b>E-Mails:</b> Screenshot der Mail hochladen (oder den Text einfügen). Marko Orga liest ihn direkt auf dem iPhone und schlägt drei fertige Antworten vor. Antwort aussuchen, auf <b>E-Mail schreiben</b> tippen – das Mail-Programm öffnet sich mit Empfänger, Betreff und Text. Nur noch auf Senden tippen.</p>
       <p><b>Gelöschtes</b> bleibt 30 Tage im Papierkorb und kann wiederhergestellt werden.</p>
-      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.8</p>
+      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.9</p>
     </div>`);
   s.querySelector('#mClose').onclick = closeSheet;
   s.querySelector('#mTrash').onclick = openTrash;
