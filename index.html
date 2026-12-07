@@ -250,6 +250,9 @@ html.locked header,html.locked main,html.locked .dock,html.locked .hnav,html.loc
 .mailbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:10px;text-decoration:none}
 .field.need{border-color:var(--red);box-shadow:0 0 0 2px rgba(229,72,77,.25)}
 
+.mailwarn{color:var(--red);font-size:14px;margin-top:6px;line-height:1.4}
+.mailwarn .linkbtn{color:var(--red);font-weight:600;height:auto;font-size:14px}
+
 /* ChatGPT */
 .gstep{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
 .gstep>b{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;margin-top:11px}
@@ -1053,7 +1056,7 @@ function openMenu() {
       <p><b>Erinnerungen</b> erscheinen in der App, sobald du sie öffnest. Wer ganz sicher eine Mitteilung aufs Sperrbild will: im Termin auf „Zusätzlich in den iPhone-Kalender“ tippen.</p>
       <p><b>E-Mails:</b> Screenshot der Mail hochladen (oder den Text einfügen). Marko Orga liest ihn direkt auf dem iPhone und schlägt drei fertige Antworten vor. Antwort aussuchen, auf <b>E-Mail schreiben</b> tippen – das Mail-Programm öffnet sich mit Empfänger, Betreff und Text. Nur noch auf Senden tippen.</p>
       <p><b>Gelöschtes</b> bleibt 30 Tage im Papierkorb und kann wiederhergestellt werden.</p>
-      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.7</p>
+      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.8</p>
     </div>`);
   s.querySelector('#mClose').onclick = closeSheet;
   s.querySelector('#mTrash').onclick = openTrash;
@@ -1286,6 +1289,7 @@ function openMail(m) {
     <div class="summary"${/Betrug/.test(m.worum) ? ' style="color:var(--red);font-weight:600"' : ''}>${esc(m.worum)}</div>
     ${m.termin ? `<div class="chbar"><button class="pill dark" id="eCal">${ICON.check} ${m.termin.frist ? 'Frist' : '„' + esc(m.termin.title) + '“'} in den Kalender</button></div>` : ''}
     ${m.antworten.length ? `<div class="lbl">An</div><input class="field" id="eTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(m.email || '')}" placeholder="Empfänger (kann auch im Mail-Programm gewählt werden)">
+      <div class="mailwarn" id="eToWarn" hidden></div>
       <div class="lbl">Antwort aussuchen</div>` + m.antworten.map((a, i) => `<div class="ans" data-i="${i}">
         <div class="art">${esc(a.art)}</div>
         <input value="${esc(a.betreff)}" aria-label="Betreff" data-f="betreff">
@@ -1354,17 +1358,55 @@ function openMail(m) {
   }
   const toIn = s.querySelector('#eTo');
   const validMail = v => /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(v);
+  // Sagt in einfachen Worten, was an der Adresse nicht stimmt (leer = alles gut)
+  const mailProblem = v => {
+    if (!v) return '';
+    if (/\s/.test(v)) return 'In der Adresse ist ein Leerzeichen.';
+    if (!v.includes('@')) return 'Es fehlt das @-Zeichen.';
+    if ((v.match(/@/g) || []).length > 1) return 'Die Adresse hat mehr als ein @-Zeichen.';
+    const [name, dom] = v.split('@');
+    if (!name) return 'Vor dem @ fehlt der Name.';
+    if (!dom) return 'Nach dem @ fehlt der Anbieter (z. B. gmx.de).';
+    if (!dom.includes('.')) return 'Nach dem Anbieter fehlt die Endung (z. B. .de oder .com).';
+    if (/\.$/.test(dom) || !/\.[a-z]{2,}$/i.test(dom)) return 'Die Endung ist unvollständig (z. B. .de oder .com).';
+    if (/[äöüß]/i.test(dom)) return 'Im Anbieter-Teil stehen Umlaute – das ist meist ein Tippfehler.';
+    return '';
+  };
+  const FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.de': 'gmail.com', 'gamil.com': 'gmail.com', 'gmx.con': 'gmx.de', 'gmx.dee': 'gmx.de', 'web.dee': 'web.de', 'wbe.de': 'web.de', 'icloud.con': 'icloud.com', 'iclod.com': 'icloud.com', 'icoud.com': 'icloud.com', 'hotmial.com': 'hotmail.com', 'outlok.com': 'outlook.com', 't-onlien.de': 't-online.de', 't-online.com': 't-online.de' };
+  const mailSuggest = v => { const m2 = v.match(/^([^@\s]+)@([^@\s]+)$/); if (!m2) return ''; const f = FIX[m2[2].toLowerCase()]; return f ? m2[1] + '@' + f : ''; };
+  const showWarn = () => {
+    const w = s.querySelector('#eToWarn'); if (!w || !toIn) return;
+    const v = toIn.value.trim(), prob = mailProblem(v), sug = mailSuggest(v);
+    if (!prob && !sug) { w.hidden = true; toIn.classList.remove('need'); return; }
+    w.hidden = false; toIn.classList.add('need');
+    w.innerHTML = esc(prob || 'Bitte die Adresse kurz prüfen.') + (sug ? ` Meintest du <button class="linkbtn" id="eToFix">${esc(sug)}</button>?` : '');
+    const fx = w.querySelector('#eToFix'); if (fx) fx.onclick = () => { toIn.value = sug; toIn.dispatchEvent(new Event('input')); showWarn(); };
+  };
   const mailHref = box => {
     const be = box.querySelector('[data-f=betreff]').value.trim(), tx = box.querySelector('[data-f=text]').value.trim().replace(/\r?\n/g, '\r\n');
     const raw = (toIn ? toIn.value.trim() : ''), to = validMail(raw) ? raw : '';
     return 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(be) + '&body=' + encodeURIComponent(tx);
   };
   const refreshLinks = () => s.querySelectorAll('[data-mailto]').forEach(a => { a.href = mailHref(a.closest('.ans')); });
-  if (toIn) toIn.addEventListener('input', () => { m.email = toIn.value.trim(); saveMails(); refreshLinks(); });
+  let warnT = null;
+  if (toIn) {
+    toIn.addEventListener('input', () => { m.email = toIn.value.trim(); saveMails(); refreshLinks(); clearTimeout(warnT); warnT = setTimeout(showWarn, 700); });
+    toIn.addEventListener('blur', showWarn);
+    showWarn();
+  }
   s.querySelectorAll('.ans [data-f]').forEach(f => f.addEventListener('input', refreshLinks));
-  s.querySelectorAll('[data-mailto]').forEach(a => a.addEventListener('click', e => {
-    // Nie blockieren: ohne (gültige) Adresse öffnet sich die Mail trotzdem, Empfänger wählt er dann im Mail-Programm
+  s.querySelectorAll('[data-mailto]').forEach(a => a.addEventListener('click', async e => {
     a.href = mailHref(a.closest('.ans'));
+    const raw = toIn ? toIn.value.trim() : '';
+    const prob = mailProblem(raw) || (mailSuggest(raw) ? 'Die Adresse sieht nach einem Tippfehler aus.' : '');
+    if (prob) {
+      // Informieren statt blockieren: Marko entscheidet
+      e.preventDefault(); showWarn();
+      const sug = mailSuggest(raw);
+      const go = await ask(`„${raw}“: ${prob}${sug ? ' Meintest du ' + sug + '?' : ''} Trotzdem weiter? Den Empfänger kannst du dann im Mail-Programm eintragen.`, 'Trotzdem öffnen');
+      if (!go) { toIn.focus(); return; }
+      location.href = mailHref(a.closest('.ans'));
+    }
     // Antworten bleiben gespeichert, falls er zurückkommt
     s.querySelectorAll('.ans').forEach(box => { const x = m.antworten[+box.dataset.i]; x.betreff = box.querySelector('[data-f=betreff]').value; x.text = box.querySelector('[data-f=text]').value; });
     m.sentAt = Date.now(); saveMails();
