@@ -1053,7 +1053,7 @@ function openMenu() {
       <p><b>Erinnerungen</b> erscheinen in der App, sobald du sie öffnest. Wer ganz sicher eine Mitteilung aufs Sperrbild will: im Termin auf „Zusätzlich in den iPhone-Kalender“ tippen.</p>
       <p><b>E-Mails:</b> Screenshot der Mail hochladen (oder den Text einfügen). Marko Orga liest ihn direkt auf dem iPhone und schlägt drei fertige Antworten vor. Antwort aussuchen, auf <b>E-Mail schreiben</b> tippen – das Mail-Programm öffnet sich mit Empfänger, Betreff und Text. Nur noch auf Senden tippen.</p>
       <p><b>Gelöschtes</b> bleibt 30 Tage im Papierkorb und kann wiederhergestellt werden.</p>
-      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.6</p>
+      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.7</p>
     </div>`);
   s.querySelector('#mClose').onclick = closeSheet;
   s.querySelector('#mTrash').onclick = openTrash;
@@ -1285,14 +1285,14 @@ function openMail(m) {
     <div class="lbl" style="margin-top:4px">Worum geht's</div>
     <div class="summary"${/Betrug/.test(m.worum) ? ' style="color:var(--red);font-weight:600"' : ''}>${esc(m.worum)}</div>
     ${m.termin ? `<div class="chbar"><button class="pill dark" id="eCal">${ICON.check} ${m.termin.frist ? 'Frist' : '„' + esc(m.termin.title) + '“'} in den Kalender</button></div>` : ''}
-    ${m.antworten.length ? `<div class="lbl">An</div><input class="field" id="eTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(m.email || '')}" placeholder="E-Mail-Adresse des Empfängers">
+    ${m.antworten.length ? `<div class="lbl">An</div><input class="field" id="eTo" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="${esc(m.email || '')}" placeholder="Empfänger (kann auch im Mail-Programm gewählt werden)">
       <div class="lbl">Antwort aussuchen</div>` + m.antworten.map((a, i) => `<div class="ans" data-i="${i}">
         <div class="art">${esc(a.art)}</div>
         <input value="${esc(a.betreff)}" aria-label="Betreff" data-f="betreff">
         <textarea aria-label="Text" data-f="text">${esc(a.text)}</textarea>
         <a class="btn primary mailbtn" data-mailto href="#">${ICON_SEND_SMALL} E-Mail schreiben</a>
         <div class="copyrow"><button class="pill" data-c="all">Alles kopieren</button><button class="pill" data-c="betreff">Nur Betreff</button><button class="pill" data-c="text">Nur Text</button></div>
-      </div>`).join('') + `<div class="hint">„E-Mail schreiben“ öffnet dein Mail-Programm mit Empfänger, Betreff und Text – nur noch kurz lesen und auf Senden tippen.</div>`
+      </div>`).join('') + `<div class="hint">„E-Mail schreiben“ öffnet dein Mail-Programm mit Betreff und Text (und dem Empfänger, falls bekannt). Nur noch kurz lesen und auf Senden tippen.</div>`
       : `<div class="warn">${/Betrug/.test(m.worum) ? '<b style="color:var(--red)">Nicht antworten.</b>' : 'Hier ist keine Antwort nötig.'}</div>`}
     ${m.text ? `<div class="gpt">
         <div class="lbl">Noch besser mit ChatGPT</div>
@@ -1356,21 +1356,14 @@ function openMail(m) {
   const validMail = v => /^[^\s@,;<>]+@[^\s@,;<>]+\.[a-z]{2,}$/i.test(v);
   const mailHref = box => {
     const be = box.querySelector('[data-f=betreff]').value.trim(), tx = box.querySelector('[data-f=text]').value.trim().replace(/\r?\n/g, '\r\n');
-    const to = (toIn ? toIn.value.trim() : '');
+    const raw = (toIn ? toIn.value.trim() : ''), to = validMail(raw) ? raw : '';
     return 'mailto:' + encodeURIComponent(to).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(be) + '&body=' + encodeURIComponent(tx);
   };
   const refreshLinks = () => s.querySelectorAll('[data-mailto]').forEach(a => { a.href = mailHref(a.closest('.ans')); });
   if (toIn) toIn.addEventListener('input', () => { m.email = toIn.value.trim(); saveMails(); refreshLinks(); });
   s.querySelectorAll('.ans [data-f]').forEach(f => f.addEventListener('input', refreshLinks));
   s.querySelectorAll('[data-mailto]').forEach(a => a.addEventListener('click', e => {
-    const to = toIn ? toIn.value.trim() : '';
-    if (!validMail(to)) {
-      e.preventDefault();
-      toIn.focus(); toIn.classList.add('need');
-      toast(to ? 'Die E-Mail-Adresse stimmt nicht – bitte prüfen' : 'Bitte oben noch die E-Mail-Adresse eintragen');
-      return;
-    }
-    toIn.classList.remove('need');
+    // Nie blockieren: ohne (gültige) Adresse öffnet sich die Mail trotzdem, Empfänger wählt er dann im Mail-Programm
     a.href = mailHref(a.closest('.ans'));
     // Antworten bleiben gespeichert, falls er zurückkommt
     s.querySelectorAll('.ans').forEach(box => { const x = m.antworten[+box.dataset.i]; x.betreff = box.querySelector('[data-f=betreff]').value; x.text = box.querySelector('[data-f=text]').value; });

@@ -1,5 +1,5 @@
 /* Marko Orga – Offline-Speicher. Bei Änderungen VERSION erhöhen. */
-const VERSION = 'marko-orga-v14';
+const VERSION = 'marko-orga-v15';
 const FILES = ['./', 'index.html', 'parser.js', 'mailtools.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'pdf/pdf.min.mjs', 'pdf/pdf.worker.min.mjs', 'pdf/pdf-lib.min.js', 'ocr/tesseract.min.js', 'ocr/worker.min.js', 'ocr/tesseract-core-simd-lstm.wasm.js', 'ocr/deu.traineddata.gz'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
