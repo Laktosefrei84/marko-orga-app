@@ -4,7 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marko Orga</title>
-<script>try{if(localStorage.getItem("marcoorga.lock"))document.documentElement.classList.add("locked")}catch(e){}</script>
+<script>try{if(localStorage.getItem("marcoorga.lock"))document.documentElement.classList.add("locked")}catch(e){}
+(function(){
+  function log(m){try{var l=JSON.parse(localStorage.getItem('marcoorga.errlog')||'[]');if(!Array.isArray(l))l=[];l.unshift({t:Date.now(),m:String(m).slice(0,300)});localStorage.setItem('marcoorga.errlog',JSON.stringify(l.slice(0,30)))}catch(e){}}
+  window.__mkLog=log;
+  window.addEventListener('error',function(e){if(!e||!e.message||/ResizeObserver|^Script error/i.test(e.message))return;log(e.message+' @'+(e.lineno||'?'));if(window.__mkOnError)try{window.__mkOnError(e.message)}catch(x){}});
+  window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;var m=(r&&r.message)||String(r);if(/AbortError|NotAllowedError/i.test((r&&r.name)||''))return;log('Promise: '+m);if(window.__mkOnError)try{window.__mkOnError(m)}catch(x){}});
+  function repairAndReload(){var done=function(){location.replace(location.pathname+'?neu='+Date.now())};
+    try{var p=[];if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
+      if(window.caches&&caches.keys)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
+      Promise.all(p).then(done,done);setTimeout(done,2500)}catch(e){done()}}
+  window.__mkRepair=repairAndReload;
+  function rescue(){
+    if(window.__mkBooted)return;
+    var tries=0;try{tries=+sessionStorage.getItem('mkRepair')||0}catch(e){}
+    if(tries<1){try{sessionStorage.setItem('mkRepair',tries+1)}catch(e){}log('Start fehlgeschlagen – automatische Reparatur');repairAndReload();return}
+    var locked=false;try{locked=!!localStorage.getItem('marcoorga.lock')}catch(e){}
+    document.documentElement.classList.remove('locked');
+    var d=document.createElement('div');d.id='mkRescue';
+    d.setAttribute('style','position:fixed;inset:0;z-index:99999;background:#fff;color:#111;font:17px -apple-system,system-ui,sans-serif;padding:60px 24px;text-align:center;overflow:auto');
+    d.innerHTML='<h2 style="margin:0 0 12px">Marko Orga startet gerade nicht richtig</h2><p style="color:#555;line-height:1.45">Keine Sorge: Deine Einträge sind auf dem Handy gespeichert und werden nicht gelöscht.</p>'
+      +'<button id="mkR1" style="display:block;width:100%;max-width:340px;margin:22px auto 10px;padding:15px;border:0;border-radius:14px;background:#0a7cff;color:#fff;font-size:17px;font-weight:600">Neu starten</button>'
+      +'<button id="mkR2" style="display:block;width:100%;max-width:340px;margin:0 auto 10px;padding:15px;border:0;border-radius:14px;background:#eee;color:#111;font-size:17px">App reparieren (Daten bleiben)</button>'
+      +(locked?'':'<button id="mkR3" style="display:block;width:100%;max-width:340px;margin:0 auto;padding:15px;border:0;border-radius:14px;background:#eee;color:#111;font-size:17px">Einträge als Datei sichern</button>');
+    document.body.appendChild(d);
+    document.getElementById('mkR1').onclick=function(){try{sessionStorage.removeItem('mkRepair')}catch(e){}location.reload()};
+    document.getElementById('mkR2').onclick=function(){try{sessionStorage.removeItem('mkRepair')}catch(e){}repairAndReload()};
+    var b3=document.getElementById('mkR3');if(b3)b3.onclick=function(){var o={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('marcoorga.')===0&&k!=='marcoorga.lock')o[k]=localStorage.getItem(k)}}catch(e){}
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));a.download='marko-orga-sicherung.json';document.body.appendChild(a);a.click()};
+  }
+  window.addEventListener('load',function(){setTimeout(rescue,4000)});
+})();</script>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -389,8 +419,38 @@ const todayStr = () => P.ymd(new Date());
 
 /* ================= Speicher ================= */
 let items = [];
-function load() { try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; } }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { toast('Speichern fehlgeschlagen – Speicher voll?'); } }
+const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+function readList(key) { try { const v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v : null; } catch (e) { return null; } }
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, TIME_RE = /^\d{2}:\d{2}$/;
+const okDate = v => typeof v === 'string' && DATE_RE.test(v) && !isNaN(parseD(v)) && P.ymd(parseD(v)) === v;
+const str = v => typeof v === 'string' ? v : (v == null ? '' : String(v));
+const nums = v => Array.isArray(v) ? v.filter(n => typeof n === 'number' && isFinite(n)) : [];
+function cleanItem(x) {
+  if (!isObj(x)) return null;
+  const it = Object.assign({}, x);
+  it.id = typeof it.id === 'string' && it.id ? it.id : uid();
+  it.type = ['termin', 'todo', 'notiz'].includes(it.type) ? it.type : 'notiz';
+  it.title = str(it.title).slice(0, 500); it.detail = str(it.detail); it.text = str(it.text);
+  it.createdAt = typeof it.createdAt === 'number' && isFinite(it.createdAt) ? it.createdAt : Date.now();
+  if (it.type === 'termin' && !okDate(it.date)) { it.type = 'notiz'; it.date = null; it.time = null; }
+  if (it.type !== 'termin') { it.date = null; it.time = null; }
+  if (it.time != null && !(typeof it.time === 'string' && TIME_RE.test(it.time))) it.time = null;
+  it.reminders = nums(it.reminders); it.fired = nums(it.fired); it.notified = nums(it.notified);
+  it.done = it.done === true; it.deleted = it.deleted === true;
+  it.attachments = Array.isArray(it.attachments) ? it.attachments.filter(isObj).map(a => Object.assign({}, a, { id: typeof a.id === 'string' && a.id ? a.id : uid(), kind: ['voice', 'note', 'photo'].includes(a.kind) ? a.kind : 'note', text: str(a.text), createdAt: typeof a.createdAt === 'number' ? a.createdAt : it.createdAt })) : [];
+  if (!it.title.trim() && !it.text.trim() && !it.attachments.length) return null;
+  return it;
+}
+function cleanItems(list) { const seen = new Set(); return (list || []).map(x => { try { return cleanItem(x); } catch (e) { return null; } }).filter(it => it && !seen.has(it.id) && seen.add(it.id)); }
+function load() {
+  let raw = readList(KEY);
+  if (!raw) { const bak = readList(KEY + '.bak'); if (bak) { raw = bak; window.__mkLog && __mkLog('Daten aus Sicherheitskopie wiederhergestellt'); setTimeout(() => toast('Deine Einträge wurden aus der Sicherheitskopie wiederhergestellt'), 800); } }
+  items = cleanItems(raw || []);
+}
+function save() {
+  try { const j = JSON.stringify(items); localStorage.setItem(KEY, j); if (items.length) { try { localStorage.setItem(KEY + '.bak', j); } catch (e) {} } }
+  catch (e) { toast('Speichern fehlgeschlagen – der Speicher auf dem Handy ist voll. Bitte alte Fotos oder PDFs löschen.'); }
+}
 let dbp = null;
 function db() {
   if (!dbp) dbp = new Promise((res, rej) => {
@@ -404,9 +464,10 @@ async function audioOp(mode, id, val) {
     return await new Promise((res, rej) => {
       const tx = d.transaction('audio', mode === 'get' ? 'readonly' : 'readwrite'), st = tx.objectStore('audio');
       const r = mode === 'get' ? st.get(id) : mode === 'put' ? st.put(val, id) : st.delete(id);
-      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+      r.onsuccess = () => res(mode === 'get' ? r.result : true); r.onerror = () => rej(r.error);
+      tx.onabort = () => rej(tx.error || new Error('abgebrochen'));
     });
-  } catch (e) { return null; }
+  } catch (e) { if (mode === 'put') window.__mkLog && __mkLog('Datei speichern: ' + (e && e.message)); return mode === 'get' ? null : false; }
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
@@ -449,6 +510,13 @@ function renderHome() {
   $('#hMic').onclick = startRecording;
 }
 function render() {
+  try { renderInner(); }
+  catch (e) {
+    window.__mkLog && __mkLog('Anzeige: ' + (e && e.message));
+    try { $('#list').innerHTML = `<div class="empty">Diese Ansicht konnte gerade nicht angezeigt werden.<br><br><button class="btn primary" id="rsHome">Zur Startseite</button></div>`; $('#rsHome').onclick = () => { tab = 'home'; selDay = null; render(); }; } catch (x) {}
+  }
+}
+function renderInner() {
   document.body.classList.toggle('is-home', tab === 'home');
   document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
   ['termin', 'todo', 'notiz'].forEach(t => { const n = live().filter(i => i.type === t && !i.done).length; $('#c-' + t).textContent = n ? (n > 99 ? '99+' : n) : ''; });
@@ -823,7 +891,7 @@ function bindForm(root, d, onChange) {
 }
 function applyParse(d) {
   if (!d.text.trim()) { if (!d.manual.title) d.title = ''; if (!d.manual.type) d.type = 'notiz'; return; }
-  const p = P.parse(d.text);
+  let p; try { p = P.parse(d.text.slice(0, 4000)); } catch (e) { window.__mkLog && __mkLog('Parser: ' + e.message); p = { type: 'notiz', title: d.text.trim().slice(0, 60), detail: '', date: null, time: null }; }
   if (!d.manual.type) d.type = p.type;
   if (!d.manual.title) d.title = p.title;
   d.detail = p.detail;
@@ -926,7 +994,7 @@ function openReview(text, blob, ms, srErr) {
       reminders: d.type === 'termin' ? d.reminders : [], fired: [], notified: [], done: false, deleted: false, createdAt: Date.now(), hasAudio: !!blob
     };
     items.push(it); save();
-    if (blob) await audioOp('put', it.id, blob);
+    if (blob && !(await audioOp('put', it.id, blob))) { it.hasAudio = false; save(); }
     cleanup(); closeSheet();
     if (tab !== 'home') tab = it.type;
     render();
@@ -1062,7 +1130,7 @@ function setupAttachments(s, it, d) {
       const out = await R.stop(); rec2 = null; work.innerHTML = ''; btns.classList.remove('hide');
       if (!out.text && !out.blob) return toast('Nichts aufgenommen');
       const a = { id: uid(), kind: 'voice', text: out.text, hasAudio: !!out.blob, ms: Date.now() - t0, createdAt: Date.now() };
-      if (out.blob) await audioOp('put', a.id, out.blob);
+      if (out.blob && !(await audioOp('put', a.id, out.blob))) { a.hasAudio = false; if (!a.text) return toast('Sprachnotiz konnte nicht gespeichert werden – Speicher voll?'); }
       it.attachments.push(a); persist(); add15(); paint();
     };
     try { await R.start(true, () => { const el = work.querySelector('#arLive'); if (el && R.text()) el.textContent = R.text(); }); if (R.srErr) { const l = work.querySelector('#arLbl'); if (l) l.textContent = 'Aufnahme läuft (ohne Live-Text)'; } }
@@ -1084,7 +1152,7 @@ function setupAttachments(s, it, d) {
     const files = Array.from(fileIn.files || []).slice(0, 10); fileIn.value = '';
     let n = 0;
     for (const f of files) {
-      try { const b = await shrinkPhoto(f); if (!b) continue; const a = { id: uid(), kind: 'photo', createdAt: Date.now() }; await audioOp('put', a.id, b); it.attachments.push(a); n++; }
+      try { const b = await shrinkPhoto(f); if (!b) continue; const a = { id: uid(), kind: 'photo', createdAt: Date.now() }; if (!(await audioOp('put', a.id, b))) { toast('Foto konnte nicht gespeichert werden – Speicher voll?'); break; } it.attachments.push(a); n++; }
       catch (e) { toast(e.message || 'Foto konnte nicht gespeichert werden'); }
     }
     if (n) { persist(); add15(); paint(); toast(n === 1 ? 'Foto gespeichert' : n + ' Fotos gespeichert'); }
@@ -1136,7 +1204,7 @@ function openMenu() {
       <p><b>Erinnerungen</b> erscheinen in der App, sobald du sie öffnest. Wer ganz sicher eine Mitteilung aufs Sperrbild will: im Termin auf „Zusätzlich in den iPhone-Kalender“ tippen.</p>
       <p><b>E-Mails:</b> Screenshot der Mail hochladen (oder den Text einfügen). Marko Orga liest ihn direkt auf dem iPhone und schlägt drei fertige Antworten vor. Antwort aussuchen, auf <b>E-Mail schreiben</b> tippen – das Mail-Programm öffnet sich mit Empfänger, Betreff und Text. Nur noch auf Senden tippen.</p>
       <p><b>Gelöschtes</b> bleibt 30 Tage im Papierkorb und kann wiederhergestellt werden.</p>
-      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.9</p>
+      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 5.0</p>
     </div>`);
   s.querySelector('#mClose').onclick = closeSheet;
   s.querySelector('#mTrash').onclick = openTrash;
@@ -1241,7 +1309,7 @@ async function prepImage(file) {
 /* ================= E-Mails ================= */
 const MKEY = 'marcoorga.mails.v1';
 let mails = [], picked = [], mailBusy = '', mailWish = '', mailPaste = '', wishRec = null;
-try { mails = JSON.parse(localStorage.getItem(MKEY) || '[]'); if (!Array.isArray(mails)) mails = []; } catch (e) { mails = []; }
+mails = (readList(MKEY) || []).filter(isObj).map(m => Object.assign({}, m, { id: typeof m.id === 'string' && m.id ? m.id : uid() }));
 function saveMails() { try { localStorage.setItem(MKEY, JSON.stringify(mails.slice(0, 60))); } catch (e) { toast('Speichern fehlgeschlagen'); } }
 function renderMail() {
   const can = picked.length || mailPaste.trim().length > 20;
@@ -1507,7 +1575,7 @@ function openMail(m) {
 /* ================= PDF: ausfüllen, ankreuzen, unterschreiben (alles auf dem iPhone) ================= */
 const DKEY = 'marcoorga.docs.v1', SIGIMG = 'marcoorga.sigimg';
 let docs = [];
-try { docs = JSON.parse(localStorage.getItem(DKEY) || '[]'); if (!Array.isArray(docs)) docs = []; } catch (e) { docs = []; }
+docs = (readList(DKEY) || []).filter(x => isObj(x) && typeof x.id === 'string' && x.id).map(x => Object.assign({}, x, { name: str(x.name) || 'Dokument', els: Array.isArray(x.els) ? x.els.filter(isObj) : [] }));
 function saveDocs() { try { localStorage.setItem(DKEY, JSON.stringify(docs)); } catch (e) { toast('Speichern fehlgeschlagen – Speicher voll?'); } }
 let pdfjsP = null;
 function loadPdfJs() {
@@ -1674,19 +1742,42 @@ async function openEditor(d) {
   if (pdf.numPages > 40) toast('Nur die ersten 40 Seiten werden angezeigt');
   if (pages.some(p => p.rot)) toast('Hinweis: gedrehte Seiten – Positionen bitte prüfen');
 
+  // Nur sichtbare Seiten (plus Nachbarn) werden gezeichnet – sonst sprengt ein langes PDF den iPhone-Speicher
+  const MAXPX = 4.5e6;
+  function drawPage(p) {
+    if (p.drawn || !p.s) return;
+    const c = p.wrap.querySelector('canvas');
+    let sc = p.s * Math.min(window.devicePixelRatio || 1, 2.5);
+    if (p.w * p.h * sc * sc > MAXPX) sc = Math.sqrt(MAXPX / (p.w * p.h));
+    const vp = p.page.getViewport({ scale: sc });
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    if (p.task) try { p.task.cancel(); } catch (e) {}
+    p.drawn = true;
+    p.task = p.page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+    p.task.promise.catch(() => {});
+  }
+  function freePage(p) {
+    if (!p.drawn) return;
+    if (p.task) try { p.task.cancel(); } catch (e) {}
+    const c = p.wrap.querySelector('canvas'); c.width = 1; c.height = 1; p.drawn = false; p.task = null;
+  }
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    const p = pages[+e.target.dataset.i]; if (!p) return;
+    if (e.isIntersecting) drawPage(p); else freePage(p);
+  }), { root: scroll, rootMargin: '120% 0px' }) : null;
+  pages.forEach(p => io && io.observe(p.wrap));
   async function layout() {
-    const W = Math.min(scroll.clientWidth - 16, 900) * zoom, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const W = Math.min(scroll.clientWidth - 16, 900) * zoom;
     for (const p of pages) {
       const s = W / p.w; p.s = s;
       const c = p.wrap.querySelector('canvas');
       p.wrap.style.width = W + 'px'; p.wrap.style.height = p.h * s + 'px';
-      const vp = p.page.getViewport({ scale: s * dpr });
-      c.width = vp.width; c.height = vp.height; c.style.width = W + 'px'; c.style.height = p.h * s + 'px';
-      if (p.task) try { p.task.cancel(); } catch (e) {}
-      p.task = p.page.render({ canvasContext: c.getContext('2d'), viewport: vp });
-      p.task.promise.catch(() => {});
+      c.style.width = W + 'px'; c.style.height = p.h * s + 'px';
+      const wasDrawn = p.drawn; freePage(p);
+      if (!io || wasDrawn) drawPage(p);
       paintOverlay(p);
     }
+    if (io) pages.forEach(p => { io.unobserve(p.wrap); io.observe(p.wrap); });
   }
   function elHTML(el, s) {
     if (el.kind === 'text') return `<div class="el eltext" style="font-size:${el.size * s}px">${esc(el.text).replace(/\n/g, '<br>')}</div>`;
@@ -1782,6 +1873,7 @@ async function openEditor(d) {
   });
   // Kästchen in der Nähe des Fingers finden (funktioniert auch bei Scans): dunklen Rahmen suchen und Mitte bestimmen
   async function snapBox(p, px, py) {
+    if (!p.drawn) drawPage(p);
     try { if (p.task) await p.task.promise; } catch (e) {}
     const c = p.wrap.querySelector('canvas'), k = c.width / p.w, R = 16;
     const x0 = Math.max(0, Math.round((px - R) * k)), y0 = Math.max(0, Math.round((py - R) * k));
@@ -1834,6 +1926,7 @@ async function openEditor(d) {
   }
   // Schreiblinie unter dem Finger finden: lange waagerechte dunkle Linie
   async function snapLine(p, px, py) {
+    if (!p.drawn) drawPage(p);
     try { if (p.task) await p.task.promise; } catch (e) {}
     const c = p.wrap.querySelector('canvas'), k = c.width / p.w;
     const x0 = Math.max(0, Math.round((px - 30) * k)), y0 = Math.max(0, Math.round((py - 6) * k));
@@ -1851,6 +1944,7 @@ async function openEditor(d) {
   function persist() { d.updatedAt = Date.now(); saveDocs(); }
   const close = async () => {
     if (dirty) persist();
+    if (io) io.disconnect(); pages.forEach(freePage);
     ed.remove(); document.body.style.overflow = ''; if (tab === 'pdf') renderPdfTab();
   };
   ed.querySelector('#edClose').onclick = close;
@@ -1937,7 +2031,7 @@ function shareSheet(blob, name) {
 /* ================= Sperre: Face ID (Passkey) + PIN als Ersatz ================= */
 const LKEY = 'marcoorga.lock';
 const LOCK_AFTER = 60 * 1000; // nach 1 Minute im Hintergrund wieder sperren
-function lockCfg() { try { return JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { return null; } }
+function lockCfg() { try { const c = JSON.parse(localStorage.getItem(LKEY) || 'null'); return isObj(c) && typeof c.salt === 'string' && typeof c.hash === 'string' ? c : null; } catch (e) { return null; } }
 function setLockCfg(c) { try { if (c) localStorage.setItem(LKEY, JSON.stringify(c)); else localStorage.removeItem(LKEY); } catch (e) {} }
 const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -1967,7 +2061,7 @@ async function faceIdCheck(credId) {
 let locked = false, hiddenAt = 0;
 // Fehlversuche bleiben auch nach Neustart der App gespeichert
 let pinTries = 0, pinWaitUntil = 0;
-try { const t = JSON.parse(localStorage.getItem('marcoorga.locktries') || '{}'); pinTries = t.n || 0; pinWaitUntil = t.until || 0; } catch (e) {}
+try { const t = JSON.parse(localStorage.getItem('marcoorga.locktries') || '{}'); if (isObj(t)) { pinTries = Math.max(0, +t.n || 0); pinWaitUntil = Math.min(+t.until || 0, Date.now() + 3600000); } } catch (e) {}
 const saveTries = () => { try { localStorage.setItem('marcoorga.locktries', JSON.stringify({ n: pinTries, until: pinWaitUntil })); } catch (e) {} };
 function showLock() {
   const c = lockCfg(); if (!c) return unlock();
@@ -2156,9 +2250,37 @@ setInterval(() => { const h = document.getElementById('hSub'); if (h && !documen
   const el = $('#tip'); if (!el || document.hidden) return; el.style.opacity = 0; setTimeout(() => { tipI = (tipI + 1) % TIPS.length; el.textContent = TIPS[tipI]; el.style.opacity = 1; }, 400); }, 6000);
 
 /* ================= Start ================= */
-load(); purgeTrash(); render();
-if (lockCfg()) showLock(); else checkReminders();
-setInterval(checkReminders, 20000);
+const step = (name, fn) => { try { fn(); } catch (e) { window.__mkLog && __mkLog('Start ' + name + ': ' + (e && e.message)); } };
+step('laden', load); step('papierkorb', purgeTrash); step('anzeige', render);
+step('sperre', () => { if (lockCfg()) showLock(); else { document.documentElement.classList.remove('locked'); checkReminders(); } });
+if (!locked) document.documentElement.classList.remove('locked');
+setInterval(() => { try { const p = checkReminders(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }, 20000);
+window.__mkBooted = true; try { sessionStorage.removeItem('mkRepair'); } catch (e) {}
+// Fehler während der Benutzung: kurz melden, Ansicht neu aufbauen, weiterlaufen
+let errShown = 0;
+window.__mkOnError = () => {
+  if (Date.now() - errShown < 8000) return; errShown = Date.now();
+  toast('Da hat kurz etwas gehakt – bitte noch einmal versuchen');
+  const busy = $('#sheet').classList.contains('on') || document.querySelector('.pdfed') || (rec && recInline) || locked;
+  if (!busy) setTimeout(render, 50);
+};
+// Zurück-Taste (Android): erst Fenster schließen, dann zur Startseite – statt die App zu verlassen
+step('zurück', () => {
+  history.pushState({ mk: 1 }, '');
+  let exitHint = 0;
+  window.addEventListener('popstate', () => {
+    const rearm = () => history.pushState({ mk: 1 }, '');
+    try {
+      if (locked) return rearm();
+      const dlg = $('#dlgRoot'); if (dlg && dlg.innerHTML.trim()) { const c = dlg.querySelector('[data-v="0"]') || dlg.querySelector('.dscrim'); if (c) c.click(); else dlg.innerHTML = ''; return rearm(); }
+      if ($('#sheet').classList.contains('on')) { if (sheetClose) sheetClose(); else closeSheet(); return rearm(); }
+      const ed = document.querySelector('.pdfed'); if (ed) { const c = ed.querySelector('#edClose'); if (c) c.click(); else ed.remove(); return rearm(); }
+      if (rec && recInline) { const b = $('#recStop'); if (b) b.click(); return rearm(); }
+      if (tab !== 'home') { tab = 'home'; selDay = null; render(); return rearm(); }
+      if (Date.now() - exitHint > 3000) { exitHint = Date.now(); toast('Zum Schließen noch einmal zurück'); return rearm(); }
+    } catch (e) { rearm(); }
+  });
+});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !locked) { render(); checkReminders(); } });
 if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
 }
