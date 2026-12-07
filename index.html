@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Marko Orga</title>
+<script>try{if(localStorage.getItem("marcoorga.lock"))document.documentElement.classList.add("locked")}catch(e){}</script>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marko Orga">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+/*
+VOICE: ruhig, schlicht, wie ein Notizbuch in der Hosentasche
+IDEA: ein Sprachmemo, das sich selbst einsortiert
+PICTURE: die Liste selbst, darunter ein großer runder Aufnahmeknopf
+COLOUR and TYPE: Schwarz auf Weiß (nachts umgekehrt), Rot nur bei Aufnahme/Löschen; Systemschrift von iOS
+LAYOUT: eine Spalte, Kopf mit drei Reitern, Mikrofon unten mittig in Daumenhöhe
+*/
+:root{color-scheme:light dark;
+--bg:#fff;--ink:#111;--mut:#86868b;--line:#e8e8ea;--soft:#f4f4f6;--red:#e5484d;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--ink:#f2f2f2;--mut:#8e8e93;--line:#262628;--soft:#1c1c1e;--card:#141415}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:inherit;-webkit-user-select:text;user-select:text}
+.hide{display:none!important}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 10px) 18px 10px}
+.top{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.02em}
+.iconbtn{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
+.iconbtn svg{width:24px;height:24px}
+.tabs{display:grid;grid-template-columns:1.25fr 1fr 1.1fr 1.1fr .75fr;background:var(--soft);border-radius:10px;padding:3px;margin-top:10px}
+.tabs button{height:36px;border-radius:8px;font-size:13px;white-space:nowrap;font-weight:500;color:var(--mut)}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs small{font-size:13px;opacity:.7;margin-left:3px}
+
+main{padding:0 18px calc(185px + env(safe-area-inset-bottom))}
+.group{font-size:13px;font-weight:600;color:var(--mut);margin:22px 0 4px}
+.group.first{margin-top:12px}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.chk{flex:none;width:26px;height:26px;border-radius:13px;border:2px solid var(--mut);margin-top:1px;display:grid;place-items:center;position:relative}
+.chk::after{content:"";position:absolute;inset:-9px}
+.chk svg{width:14px;height:14px;opacity:0}
+.row.done .chk{background:var(--ink);border-color:var(--ink)}
+.row.done .chk svg{opacity:1;color:var(--bg)}
+.row.done .t{text-decoration:line-through;color:var(--mut)}
+.hour{flex:none;width:48px;font-variant-numeric:tabular-nums;font-weight:600;padding-top:1px;white-space:nowrap}
+.hour.allday{font-weight:400;color:var(--mut);font-size:13px;padding-top:4px}
+.body{flex:1;text-align:left;cursor:pointer}
+.t{font-weight:500;overflow-wrap:anywhere}
+.d{font-size:15px;color:var(--mut);margin-top:2px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{font-size:13px;color:var(--mut);margin-top:3px}
+.empty{color:var(--mut);text-align:center;padding:56px 18px;line-height:1.5}
+.empty b{color:var(--ink);font-weight:500}
+.donebtn{margin-top:22px;color:var(--mut);font-size:15px;height:44px}
+.past .t,.past .hour{color:var(--red)}
+
+.card{background:var(--soft);border-radius:14px;padding:14px 14px 12px;margin-top:12px;display:flex;gap:12px;align-items:flex-start}
+.card svg{flex:none;width:22px;height:22px;margin-top:1px}
+.card .grow{flex:1}
+.card .ok{font-weight:600;height:32px;padding:0 4px}
+.card p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:18px 0 calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(to top,var(--bg) 60%,transparent);pointer-events:none}
+.mic{pointer-events:auto;width:76px;height:76px;border-radius:38px;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.mic svg{width:32px;height:32px}
+.mic:active{transform:scale(.95)}
+.dock{flex-direction:column;align-items:center;gap:10px}
+.tip{font-size:13px;color:var(--mut);text-align:center;max-width:300px;line-height:1.35;transition:opacity .4s}
+.guide{font-size:15px;color:var(--mut);line-height:1.5}
+.guide b{color:var(--ink);font-weight:500}
+.guide small{display:block;margin-top:8px;font-size:13px}
+
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);opacity:0;transition:opacity .2s}
+.scrim.on{opacity:1}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:18px 18px 0 0;max-height:94vh;max-height:94dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -6px 30px rgba(0,0,0,.18)}
+.sheet.on{transform:none}
+.grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 8px}
+.sh{display:flex;align-items:center;justify-content:space-between;min-height:44px}
+.sh h2{margin:0;font-size:20px}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 6px}
+
+/* Aufnahme */
+.rec{text-align:center;padding:10px 0 4px}
+.recstate{display:flex;align-items:center;justify-content:center;gap:10px;font-size:15px;color:var(--mut)}
+.dot{width:12px;height:12px;border-radius:6px;background:var(--red);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.timer{font-size:44px;font-weight:300;font-variant-numeric:tabular-nums;margin:8px 0 6px;letter-spacing:-.02em}
+.live{min-height:96px;max-height:34vh;overflow:auto;text-align:left;background:var(--soft);border-radius:14px;padding:14px;font-size:18px;line-height:1.45;-webkit-user-select:text;user-select:text}
+.live i{color:var(--mut);font-style:normal}
+.live .ph{color:var(--mut)}
+.recbtns{display:flex;justify-content:space-around;align-items:center;margin-top:22px}
+.rb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--mut)}
+.rb span{width:64px;height:64px;border-radius:32px;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.rb.go span{width:76px;height:76px;border-radius:38px;background:var(--ink);color:var(--bg)}
+.rb svg{width:28px;height:28px}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}.sheet,.scrim{transition:none}}
+
+/* Prüfen */
+.player{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:10px 14px}
+.play{width:44px;height:44px;border-radius:22px;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+.play svg{width:20px;height:20px}
+.bar{flex:1;height:4px;border-radius:2px;background:var(--line);position:relative;cursor:pointer}
+.bar::before{content:"";position:absolute;inset:-14px 0}
+.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ink);width:0}
+.dur{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr{font-size:18px;line-height:1.6;padding:2px 0}
+.ch{border-radius:6px;padding:2px 1px;cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.ch.sel{background:var(--ink);color:var(--bg)}
+.hint{font-size:13px;color:var(--mut);margin-top:6px}
+.chbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pill{height:40px;padding:0 16px;border-radius:20px;background:var(--soft);font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px}
+.pill svg{width:18px;height:18px}
+.pill.dark{background:var(--ink);color:var(--bg)}
+.pill.danger{color:var(--red)}
+.linkbtn{color:var(--mut);font-size:15px;height:40px;text-decoration:underline;text-underline-offset:3px}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:17px;background:var(--bg);resize:vertical}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--soft);border-radius:10px;padding:3px}
+.seg button{height:36px;border-radius:8px;font-size:15px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.field{display:block;width:100%;height:48px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:17px;background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px}
+.two label{font-size:13px;color:var(--mut)}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-height:48px;text-align:left}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:38px;padding:0 14px;border-radius:19px;border:1px solid var(--line);font-size:15px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;margin-top:24px}
+.btn{height:52px;border-radius:14px;font-weight:600;font-size:17px;background:var(--soft)}
+.btn.primary{background:var(--ink);color:var(--bg)}
+.btn.danger{color:var(--red)}
+.full{grid-column:1/-1}
+.fulltext{font-size:16px;line-height:1.5;color:var(--ink);background:var(--soft);border-radius:12px;padding:12px 14px;-webkit-user-select:text;user-select:text}
+.menu .mi{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:52px;border-bottom:1px solid var(--line);font-size:17px;text-align:left}
+.menu .mi span{color:var(--mut);font-size:15px}
+.menu p{color:var(--mut);font-size:15px;line-height:1.5}
+
+/* Startseite: nur das Mikrofon */
+.home{min-height:calc(100dvh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:40px}
+.bigmic{width:168px;height:168px;border-radius:84px;background:var(--ink);color:var(--bg);display:grid;place-items:center;box-shadow:0 12px 40px rgba(0,0,0,.22);position:relative}
+.bigmic svg{width:64px;height:64px}
+.bigmic:active{transform:scale(.96)}
+.bigmic::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--line)}
+.htip{margin-top:28px;font-size:19px;font-weight:500}
+.hsub{margin-top:8px;color:var(--mut);font-size:15px;max-width:300px;line-height:1.45;min-height:44px;transition:opacity .4s}
+.homerec{width:100%;max-width:520px;text-align:center}
+.homerec .live i{color:var(--ink)}
+.homerec .live{min-height:180px;max-height:46vh;font-size:20px;margin-top:14px}
+.hnav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:8px 10px calc(env(safe-area-inset-bottom) + 10px);background:var(--bg);border-top:1px solid var(--line)}
+.hnav button{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:var(--mut);gap:2px}
+.hnav b{font-size:17px;color:var(--ink);font-weight:600;min-height:22px}
+.back{width:44px;height:44px;margin-left:-12px;display:grid;place-items:center}
+.back svg{width:26px;height:26px}
+.top .lefttop{display:flex;align-items:center}
+body.is-home .tabs,body.is-home .dock{display:none}
+body.is-home h1{font-size:22px;color:var(--mut);font-weight:600}
+body.is-home .back{display:none}
+
+/* Sperre */
+html.locked header,html.locked main,html.locked .dock,html.locked .hnav,html.locked #sheet,html.locked #scrim{visibility:hidden}
+#lock:empty{display:none}
+#lock{position:fixed;inset:0;z-index:90;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 20px)}
+.lk{width:100%;max-width:320px;text-align:center}
+.lkicon{width:72px;height:72px;border-radius:18px}
+.lk h2{margin:14px 0 4px;font-size:24px}
+.lkmsg{color:var(--mut);margin:0 0 22px;min-height:22px}
+.lkbtn{width:100%}
+.pin .dots{display:flex;justify-content:center;gap:16px;margin:8px 0 22px}
+.pin .dots i{width:14px;height:14px;border-radius:7px;border:2px solid var(--ink)}
+.pin .dots i.on{background:var(--ink)}
+.pin .dots.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px 22px;justify-content:center}
+.pad button{width:72px;height:72px;border-radius:36px;background:var(--soft);font-size:28px;font-weight:400}
+.pad button:active{background:var(--line)}
+.lk .linkbtn{margin-top:18px}
+.rcode{font:600 26px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--soft);border-radius:14px;padding:18px 10px;margin:14px 0 10px;-webkit-user-select:all;user-select:all}
+.rcok{display:flex;gap:10px;align-items:center;justify-content:center;font-size:16px;margin-top:10px}
+.rcok input{width:22px;height:22px}
+
+/* Anhänge: Notizen + Fotos */
+.att{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.att .play{width:36px;height:36px;border-radius:18px}
+.att .play svg{width:16px;height:16px}
+.att .tx{flex:1;font-size:16px;line-height:1.45;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.att .tx small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.att .x{width:36px;height:36px;display:grid;place-items:center;color:var(--mut);flex:none}
+.att .x svg{width:18px;height:18px}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.photos button{aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--line);padding:0}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.attrec{background:var(--soft);border-radius:14px;padding:12px 14px;margin-top:10px}
+.attrec .recstate{justify-content:flex-start}
+.attrec .live{background:var(--bg);min-height:60px;margin-top:8px;font-size:16px}
+.attnote textarea{min-height:80px;margin-top:10px}
+.viewer{position:fixed;inset:0;z-index:45;background:#000;display:flex;flex-direction:column}
+.viewer img{flex:1;min-height:0;width:100%;object-fit:contain}
+.viewer .vbar{display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 12px 8px}
+.viewer .vbar button{color:#fff;height:44px;padding:0 12px;font-size:17px}
+.viewer .vbar .del{color:#ff6b6b}
+.card .notes{margin:6px 0 0;padding:0;list-style:none;font-size:15px;color:var(--ink)}
+.card .notes li{padding:2px 0}
+.card .open{font-weight:600;font-size:15px;margin-top:6px;height:32px;text-decoration:underline;text-underline-offset:3px}
+.card .ph3{display:flex;gap:6px;margin-top:8px}
+.card .ph3 img{width:56px;height:56px;border-radius:8px;object-fit:cover}
+
+/* PDF-Editor */
+.pdfed{position:fixed;inset:0;z-index:35;background:var(--soft);display:flex;flex-direction:column}
+.edtop{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) 10px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
+.edname{flex:1;text-align:center;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edb{height:44px;padding:0 10px;font-size:16px}
+.edb.strong{font-weight:700}
+.edscroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px 8px 20px}
+.pg{position:relative;margin:0 auto 12px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.pg canvas{display:block}
+.ov{position:absolute;inset:0}
+.elw{position:absolute;touch-action:none;cursor:grab;line-height:0}
+.elw.sel{outline:2px dashed #2f6fed;outline-offset:3px;border-radius:2px}
+.eltext{font-family:Helvetica,Arial,sans-serif;line-height:1.2;color:#0b1d51;white-space:pre;-webkit-user-select:none;user-select:none}
+.ff{position:absolute;border:1px solid #2f6fed;background:rgba(47,111,237,.08);border-radius:3px;padding:0 3px;color:#0b1d51;font-family:Helvetica,Arial,sans-serif}
+.fcb{display:grid;place-items:center;font-weight:700;padding:0;line-height:1;background:#fff;border-radius:1px}
+.fcb::after{content:"";position:absolute;inset:-10px}
+.edtools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--line);padding:6px 6px 0}
+.edtools button{height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--mut);border-radius:12px;gap:2px}
+.edtools .ti{font-size:22px;color:var(--ink);line-height:1}
+.edtools button.on{background:var(--ink);color:var(--bg)}
+.edtools button.on .ti{color:var(--bg)}
+.edhint{background:var(--bg);text-align:center;font-size:13px;color:var(--mut);padding:4px 12px calc(env(safe-area-inset-bottom) + 8px)}
+.edsel{position:absolute;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 120px);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;background:var(--bg);border-radius:14px;padding:8px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+.edsel button{height:40px;padding:0 12px;border-radius:20px;background:var(--soft);font-size:15px}
+.edsel .red{color:var(--red)}
+.sigpad{position:fixed;inset:0;z-index:50;background:#fff;color:#111;display:flex;flex-direction:column}
+.sigtop{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px}
+.sighint{text-align:center;color:#888;font-size:14px}
+.sigpad canvas{flex:1;width:100%;touch-action:none}
+.sigline{position:absolute;left:10%;right:10%;bottom:28%;border-bottom:2px solid #ddd;pointer-events:none}
+.sharebox .dlg{z-index:41}
+.sharebox .dscrim{z-index:40}
+
+/* ChatGPT */
+.gstep{display:flex;gap:10px;align-items:flex-start;margin-top:12px}
+.gstep>b{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;margin-top:11px}
+.gstep>div{flex:1}
+a.pill{text-decoration:none}
+.gpt{margin-top:18px;border-top:1px solid var(--line);padding-top:4px}
+.gpt .field{margin-bottom:10px}
+.gptbtn{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%}
+
+/* E-Mails */
+.mailnew{background:var(--soft);border-radius:16px;padding:16px;margin-top:14px}
+.mailnew h3{margin:0 0 4px;font-size:18px}
+.mailnew p{margin:0 0 12px;color:var(--mut);font-size:15px}
+.pick{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:14px;border:2px dashed var(--mut);font-weight:600;cursor:pointer}
+.pick svg{width:22px;height:22px}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px}
+.thumb{position:relative;flex:none;width:72px;height:110px;border-radius:10px;overflow:hidden;background:var(--line)}
+.thumb img{width:100%;height:100%;object-fit:cover;object-position:top}
+.thumb button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:13px;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
+.thumb button svg{width:14px;height:14px}
+.mailnew textarea{min-height:64px;margin-top:12px;background:var(--bg)}
+.mailnew .btn{width:100%;margin-top:12px}
+.btn[disabled]{opacity:.4}
+.busy{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--mut);font-size:15px;margin-top:12px}
+.spin{width:18px;height:18px;border-radius:9px;border:2px solid var(--line);border-top-color:var(--ink);animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ans{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.ans .art{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:8px}
+.ans input{width:100%;border:0;border-bottom:1px solid var(--line);padding:6px 0 8px;font-weight:600;font-size:16px;background:transparent}
+.ans textarea{border:0;padding:8px 0 0;min-height:140px;font-size:16px;line-height:1.45;background:transparent}
+.copyrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.summary{font-size:17px;line-height:1.5}
+.warn{font-size:14px;color:var(--mut);margin-top:8px}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* Dialog + Toast */
+.dlg{position:fixed;z-index:40;left:50%;top:50%;transform:translate(-50%,-50%);width:min(320px,88vw);background:var(--bg);border-radius:16px;padding:20px 18px 14px;box-shadow:0 10px 40px rgba(0,0,0,.3);text-align:center}
+.dlg p{margin:0 0 16px;font-size:17px;line-height:1.4}
+.dlg .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dscrim{position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.35)}
+.toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 140px);background:var(--ink);color:var(--bg);border-radius:14px;padding:0 6px 0 16px;min-height:48px;display:flex;align-items:center;gap:10px;font-size:15px;width:max-content;max-width:92vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast button{font-weight:700;height:44px;padding:0 10px}
+#sheet.on ~ #toastRoot .toast{bottom:auto;top:calc(env(safe-area-inset-top) + 12px)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="lefttop"><button class="back" id="homeBtn" aria-label="Zum Mikrofon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Marko Orga</h1></div>
+    <button class="iconbtn" id="menuBtn" aria-label="Menü"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="termin">Kalender<small id="c-termin"></small></button>
+    <button role="tab" data-tab="todo">To-Dos<small id="c-todo"></small></button>
+    <button role="tab" data-tab="notiz">Notizen<small id="c-notiz"></small></button>
+    <button role="tab" data-tab="mail">E-Mails</button>
+    <button role="tab" data-tab="pdf">PDF</button>
+  </nav>
+</header>
+
+<main id="main">
+  <div id="banners"></div>
+  <div id="list"></div>
+</main>
+
+<div class="dock"><div class="tip" id="tip">Einfach reden, z.&nbsp;B. „Morgen 17 Uhr Zahnarzt“</div><button class="mic" id="micBtn" aria-label="Aufnehmen">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>
+</button></div>
+
+<div class="scrim hide" id="scrim"></div>
+<section class="sheet hide" id="sheet" role="dialog" aria-modal="true"></section>
+<div id="dlgRoot"></div>
+<div id="lock"></div>
+<div id="toastRoot"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hide">
+<input type="file" id="mailFile" accept="image/*" multiple class="hide">
+<input type="file" id="pdfFile" accept="application/pdf,.pdf" class="hide">
+<input type="file" id="scanFile" accept="image/*" multiple class="hide">
+
+<script src="parser.js"></script>
+<script src="mailtools.js"></script>
+<script>
+{
+/* ================= Grundlagen ================= */
+const P = window.MOParser;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'marcoorga.items.v1';
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const standalone = window.navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const ICON = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>',
+  send:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.4-7.5a1 1 0 0 0 0-1.8L3.4 3.6a.7.7 0 0 0-1 .8L4.5 11l9 1-9 1-2.1 6.6a.7.7 0 0 0 1 .8z"/></svg>',
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4" height="15" rx="1"/><rect x="14" y="4.5" width="4" height="15" rx="1"/></svg>',
+  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/></svg>'
+};
+const ICON_IMG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>';
+const ICON_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>';
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const todayStr = () => P.ymd(new Date());
+
+/* ================= Speicher ================= */
+let items = [];
+function load() { try { items = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { items = []; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) { toast('Speichern fehlgeschlagen – Speicher voll?'); } }
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    try { const r = indexedDB.open('marcoorga', 1); r.onupgradeneeded = () => r.result.createObjectStore('audio'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); }
+  });
+  return dbp;
+}
+async function audioOp(mode, id, val) {
+  try {
+    const d = await db();
+    return await new Promise((res, rej) => {
+      const tx = d.transaction('audio', mode === 'get' ? 'readonly' : 'readwrite'), st = tx.objectStore('audio');
+      const r = mode === 'get' ? st.get(id) : mode === 'put' ? st.put(val, id) : st.delete(id);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  } catch (e) { return null; }
+}
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+/* ================= Datum ================= */
+function parseD(s) { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+function dayLabel(s) {
+  const d = parseD(s), t = parseD(todayStr()), diff = Math.round((d - t) / 864e5);
+  const base = d.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' }) + (d.getFullYear() !== t.getFullYear() ? ' ' + d.getFullYear() : '');
+  if (diff === 0) return 'Heute · ' + base;
+  if (diff === 1) return 'Morgen · ' + base;
+  if (diff === 2) return 'Übermorgen · ' + base;
+  return base;
+}
+function whenText(it) { return it.date ? dayLabel(it.date) + (it.time ? ', ' + it.time + ' Uhr' : ', ganztägig') : ''; }
+
+/* ================= Liste ================= */
+let tab = 'home', showDone = false;
+const live = () => items.filter(i => !i.deleted);
+function rowHTML(it, cal) {
+  const past = cal && !it.done && it.date < todayStr();
+  return `<li class="row${it.done ? ' done' : ''}${past ? ' past' : ''}" data-id="${esc(it.id)}">
+    <button class="chk" data-act="toggle" aria-label="${it.done ? 'Wieder offen' : 'Abhaken'}">${ICON.check}</button>
+    ${cal ? `<div class="hour${it.time ? '' : ' allday'}">${it.time ? esc(it.time) : 'ganzt.'}</div>` : ''}
+    <div class="body" data-act="open"><div class="t">${esc(it.title)}</div>${it.detail ? `<div class="d">${esc(it.detail)}</div>` : ''}${(() => { const m = [];
+      if (!cal && it.type === 'notiz') m.push(new Date(it.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }));
+      const a = it.attachments || [], n = a.filter(x => x.kind !== 'photo').length, f = a.length - n;
+      if (n) m.push(n === 1 ? '1 Notiz' : n + ' Notizen'); if (f) m.push(f === 1 ? '1 Foto' : f + ' Fotos');
+      return m.length ? `<div class="meta">${esc(m.join(' · '))}</div>` : ''; })()}</div>
+  </li>`;
+}
+function counts() { const c = {}; ['termin', 'todo', 'notiz'].forEach(t => { c[t] = live().filter(i => i.type === t && !i.done).length; }); return c; }
+function renderHome() {
+  const c = counts();
+  if (rec && recInline) return; // Aufnahme läuft gerade auf der Startseite
+  $('#list').innerHTML = `<div class="home" id="home">
+      <button class="bigmic" id="hMic" aria-label="Aufnehmen">${ICON.mic}</button>
+      <div class="htip">Tippen und einfach losreden</div>
+      <div class="hsub" id="hSub">z.&nbsp;B. „Morgen 17 Uhr Zahnarzt“</div>
+    </div>
+    <nav class="hnav">
+      <button data-go="termin"><b>${c.termin || ''}</b>Kalender</button>
+      <button data-go="todo"><b>${c.todo || ''}</b>To-Dos</button>
+      <button data-go="notiz"><b>${c.notiz || ''}</b>Notizen</button>
+      <button data-go="mail"><b></b>E-Mails</button>
+      <button data-go="pdf"><b></b>PDF</button>
+    </nav>`;
+  $('#hMic').onclick = startRecording;
+  $('#list').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { tab = b.dataset.go; showDone = false; render(); scrollTo(0, 0); });
+}
+function render() {
+  document.body.classList.toggle('is-home', tab === 'home');
+  if (tab === 'home') { renderHome(); renderBanners(); return; }
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  document.querySelector('.dock').classList.toggle('hide', tab === 'mail' || tab === 'pdf');
+  if (tab === 'pdf') { document.querySelector('.dock').classList.add('hide'); renderPdfTab(); renderBanners(); return; }
+  if (tab === 'mail') { ['termin', 'todo', 'notiz'].forEach(t => { const n = live().filter(i => i.type === t && !i.done).length; $('#c-' + t).textContent = n ? n : ''; }); renderMail(); renderBanners(); return; }
+  ['termin', 'todo', 'notiz'].forEach(t => { const n = live().filter(i => i.type === t && !i.done).length; $('#c-' + t).textContent = n ? n : ''; });
+  const open = live().filter(i => i.type === tab && !i.done), done = live().filter(i => i.type === tab && i.done);
+  let h = '';
+  if (tab === 'termin') {
+    open.sort((a, b) => (a.date + (a.time || '00:00')).localeCompare(b.date + (b.time || '00:00')));
+    const t = todayStr(), past = open.filter(i => i.date < t), next = open.filter(i => i.date >= t);
+    if (past.length) h += `<div class="group first">Vorbei – noch nicht abgehakt</div><ul>${past.map(i => rowHTML(i, true)).join('')}</ul>`;
+    let cur = null;
+    next.forEach((i, k) => {
+      if (i.date !== cur) { if (cur) h += '</ul>'; cur = i.date; h += `<div class="group${!past.length && k === 0 ? ' first' : ''}">${esc(dayLabel(i.date))}</div><ul>`; }
+      h += rowHTML(i, true);
+    });
+    if (cur) h += '</ul>';
+  } else {
+    open.sort((a, b) => b.createdAt - a.createdAt);
+    if (open.length) h += `<ul style="margin-top:6px">${open.map(i => rowHTML(i, false)).join('')}</ul>`;
+  }
+  if (!open.length) h += `<div class="empty">${{
+    termin: 'Noch keine Termine.<br>Tippe unten aufs Mikrofon und sag z.&nbsp;B.<br><b>„Morgen 17 Uhr Zahnarzt“</b>',
+    todo: 'Nichts zu erledigen.<br>Sag z.&nbsp;B. <b>„Ich muss noch Milch kaufen“</b>',
+    notiz: 'Noch keine Notizen.<br>Sprich einfach drauflos – alles ohne Datum und ohne Aufgabe landet hier.'
+  }[tab]}</div>`;
+  if (done.length) {
+    h += `<button class="donebtn" data-act="showdone">${showDone ? 'Erledigte ausblenden' : 'Erledigt anzeigen (' + done.length + ')'}</button>`;
+    if (showDone) h += `<ul>${done.sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0)).map(i => rowHTML(i, tab === 'termin')).join('')}</ul>`;
+  }
+  $('#list').innerHTML = h;
+  renderBanners();
+}
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  tab = b.dataset.tab; showDone = false;
+  render(); scrollTo(0, 0);
+});
+$('#homeBtn').addEventListener('click', () => { tab = 'home'; render(); scrollTo(0, 0); });
+$('#list').addEventListener('click', e => {
+  if (tab === 'mail' || tab === 'home' || tab === 'pdf') return;
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  if (a.dataset.act === 'showdone') { showDone = !showDone; return render(); }
+  const it = items.find(i => i.id === a.closest('.row').dataset.id); if (!it) return;
+  if (a.dataset.act === 'toggle') {
+    it.done = !it.done; it.doneAt = it.done ? Date.now() : null; save();
+    a.closest('.row').classList.toggle('done', it.done);
+    setTimeout(render, 350);
+    if (it.done) toast('Abgehakt', () => { it.done = false; it.doneAt = null; save(); render(); });
+  } else openDetail(it);
+});
+
+/* ================= Banner: Erinnerungen + Installationstipp ================= */
+function dueReminders() {
+  const now = new Date(), out = [];
+  live().forEach(it => {
+    if (it.done || !it.date || !(it.reminders || []).length) return;
+    const at = P.anchor(it.date, it.time);
+    it.fired = it.fired || [];
+    it.reminders.forEach(r => {
+      if (it.fired.includes(r)) return;
+      const fireAt = new Date(at - r * 60000);
+      if (now >= fireAt) {
+        if (now - at > 864e5) { it.fired.push(r); return; } // längst vorbei: nicht mehr nerven
+        out.push({ it, r });
+      }
+    });
+  });
+  return out;
+}
+function renderBanners() {
+  let h = '';
+  const due = dueReminders();
+  const seen = new Set();
+  due.forEach(({ it }) => {
+    if (seen.has(it.id)) return; seen.add(it.id);
+    const att = it.attachments || [], notes = att.filter(a => a.kind !== 'photo' && a.text), photos = att.filter(a => a.kind === 'photo');
+    h += `<div class="card">${ICON.bell}<div class="grow"><b>${esc(it.title)}</b><p>${esc(whenText(it))}</p>
+      ${notes.length ? `<ul class="notes">${notes.slice(0, 4).map(n => `<li>– ${esc(n.text.length > 140 ? n.text.slice(0, 138) + '…' : n.text)}</li>`).join('')}</ul>` : ''}
+      ${photos.length ? `<div class="ph3" data-ph="${esc(it.id)}"></div>` : ''}
+      ${att.length ? `<button class="open" data-open="${esc(it.id)}">Alles ansehen</button>` : ''}</div><button class="ok" data-ack="${esc(it.id)}">OK</button></div>`;
+  });
+  let tipOff = false; try { tipOff = localStorage.getItem('marcoorga.tip') === '1'; } catch (e) {}
+  if (isIOS && !standalone && !tipOff) h += `<div class="card">${ICON.info}<div class="grow"><b>Als App installieren</b><p>Unten in Safari auf <b>Teilen</b> tippen, dann <b>„Zum Home-Bildschirm“</b>. Danach startet Marko Orga wie eine normale App.</p></div><button class="ok" data-tip="1">OK</button></div>`;
+  $('#banners').innerHTML = h;
+  $('#banners').querySelectorAll('[data-ph]').forEach(async box => {
+    const it = items.find(i => i.id === box.dataset.ph); if (!it) return;
+    for (const a of (it.attachments || []).filter(x => x.kind === 'photo').slice(0, 4)) {
+      const b = await audioOp('get', a.id); if (!b || !box.isConnected) continue;
+      const im = document.createElement('img'); im.alt = 'Foto'; im.src = URL.createObjectURL(b); box.appendChild(im);
+    }
+  });
+}
+$('#banners').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tip) { try { localStorage.setItem('marcoorga.tip', '1'); } catch (x) {} }
+  if (b.dataset.open) { const it = items.find(i => i.id === b.dataset.open); if (it) openDetail(it); return; }
+  if (b.dataset.ack) { const it = items.find(i => i.id === b.dataset.ack); if (it) { it.fired = [...new Set([...(it.fired || []), ...it.reminders.filter(r => new Date(P.anchor(it.date, it.time) - r * 60000) <= new Date())])]; save(); } }
+  renderBanners();
+});
+async function checkReminders() {
+  const due = dueReminders(); save();
+  if (due.length && 'Notification' in window && Notification.permission === 'granted') {
+    for (const { it, r } of due) {
+      it.notified = it.notified || [];
+      if (it.notified.includes(r)) continue;
+      it.notified.push(r);
+      try { const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rj) => setTimeout(rj, 3000))]); reg.showNotification(it.title, { body: [whenText(it)].concat((it.attachments || []).filter(a => a.kind !== 'photo' && a.text).slice(0, 2).map(a => '– ' + a.text.slice(0, 100))).join('\n'), tag: it.id + '-' + r, icon: 'icon-192.png' }); } catch (e) {}
+    }
+    save();
+  }
+  renderBanners();
+}
+
+/* ================= Sheet, Dialog, Toast ================= */
+let sheetClose = null;
+function openSheet(html, onClose) {
+  const s = $('#sheet'), sc = $('#scrim');
+  s.innerHTML = '<div class="grab"></div>' + html; s.scrollTop = 0;
+  s.classList.remove('hide'); sc.classList.remove('hide');
+  requestAnimationFrame(() => { s.classList.add('on'); sc.classList.add('on'); });
+  document.body.style.overflow = 'hidden';
+  sheetClose = onClose || null;
+  return s;
+}
+function closeSheet() {
+  const s = $('#sheet'), sc = $('#scrim');
+  s.classList.remove('on'); sc.classList.remove('on');
+  document.body.style.overflow = '';
+  setTimeout(() => { if (!s.classList.contains('on')) { s.classList.add('hide'); sc.classList.add('hide'); s.innerHTML = ''; } }, 260);
+  sheetClose = null;
+}
+$('#scrim').addEventListener('click', () => { if (sheetClose) sheetClose(); else closeSheet(); });
+
+function ask(text, okLabel, danger) {
+  return new Promise(res => {
+    const r = $('#dlgRoot');
+    r.innerHTML = `<div class="dscrim"></div><div class="dlg" role="alertdialog"><p>${esc(text)}</p><div class="row2"><button class="btn" data-v="0">Abbrechen</button><button class="btn ${danger ? 'danger' : 'primary'}" data-v="1">${esc(okLabel)}</button></div></div>`;
+    r.onclick = e => { const b = e.target.closest('button'); if (!b && !e.target.classList.contains('dscrim')) return; r.innerHTML = ''; r.onclick = null; res(b ? b.dataset.v === '1' : false); };
+  });
+}
+function askText(title, value) {
+  return new Promise(res => {
+    const r = $('#dlgRoot');
+    r.innerHTML = `<div class="dscrim"></div><div class="dlg" role="dialog" style="top:26%"><p>${esc(title)}</p><textarea id="atT" style="min-height:90px;margin-bottom:12px;text-align:left" placeholder="Tippen – oder auf der Tastatur das Mikrofon nutzen">${esc(value || '')}</textarea><div class="row2"><button class="btn" data-v="0">Abbrechen</button><button class="btn primary" data-v="1">OK</button></div></div>`;
+    const ta = r.querySelector('#atT'); setTimeout(() => ta.focus(), 50);
+    r.onclick = e => { const b = e.target.closest('button'); if (!b && !e.target.classList.contains('dscrim')) return; const v = b && b.dataset.v === '1' ? ta.value : null; r.innerHTML = ''; r.onclick = null; res(v); };
+  });
+}
+let toastT = null;
+function toast(text, undo) {
+  const r = $('#toastRoot'); clearTimeout(toastT);
+  r.innerHTML = `<div class="toast" role="status"><span>${esc(text)}</span>${undo ? '<button>Rückgängig</button>' : '<span style="width:10px"></span>'}</div>`;
+  if (undo) r.querySelector('button').onclick = () => { undo(); r.innerHTML = ''; };
+  toastT = setTimeout(() => { r.innerHTML = ''; }, 5000);
+}
+
+/* ================= Aufnahme ================= */
+const joinT = (a, b) => [a, b].map(x => (x || '').trim()).filter(Boolean).join(' ');
+class Recorder {
+  constructor() { this.committed = ''; this.sess = ''; this.active = false; this.chunks = []; }
+  text() { return joinT(this.committed, this.sess); }
+  async start(withAudio, onText) {
+    this.onText = onText; this.active = true;
+    if (withAudio && navigator.mediaDevices && window.MediaRecorder) {
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mt = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+        this.mr = new MediaRecorder(this.stream, mt ? { mimeType: mt } : undefined);
+        this.mr.ondataavailable = e => { if (e.data && e.data.size) this.chunks.push(e.data); };
+        this.mr.start(1000);
+      } catch (e) { this.audioErr = e.name || 'audio'; }
+    }
+    if (SR) this.startSR(); else this.srErr = 'unsupported';
+    if (this.audioErr && this.srErr) throw new Error('mic');
+  }
+  startSR() {
+    const r = new SR(); r.lang = 'de-DE'; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+    r.onresult = e => {
+      // iOS liefert manchmal jeden Zwischenstand als eigenes Ergebnis -> Wiederholungen zusammenführen
+      const parts = [];
+      Array.from(e.results).forEach(x => {
+        const t = (x[0] && x[0].transcript || '').trim(); if (!t) return;
+        const last = parts[parts.length - 1];
+        if (last && t.toLowerCase().startsWith(last.toLowerCase())) parts[parts.length - 1] = t;
+        else if (last && last.toLowerCase().startsWith(t.toLowerCase())) return;
+        else parts.push(t);
+      });
+      this.sess = parts.join(' '); this.onText && this.onText();
+    };
+    r.onerror = e => { if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(e.error)) this.srErr = e.error; };
+    r.onend = () => {
+      this.committed = joinT(this.committed, this.sess); this.sess = '';
+      if (this.active && !this.srErr) setTimeout(() => { if (this.active) { try { this.startSR(); } catch (x) {} } }, 120);
+      else if (this.endRes) this.endRes();
+      this.onText && this.onText();
+    };
+    this.r = r;
+    try { r.start(); } catch (e) { this.srErr = 'start'; }
+  }
+  async stop() {
+    this.active = false;
+    const srDone = new Promise(res => { this.endRes = res; setTimeout(res, 1500); });
+    try { this.r && this.r.stop(); } catch (e) {}
+    let blob = null;
+    if (this.mr && this.mr.state !== 'inactive') {
+      blob = await new Promise(res => { this.mr.onstop = () => res(new Blob(this.chunks, { type: this.mr.mimeType || 'audio/mp4' })); try { this.mr.stop(); } catch (e) { res(null); } });
+    }
+    await srDone;
+    if (this.sess) { this.committed = joinT(this.committed, this.sess); this.sess = ''; }
+    this.release();
+    return { text: this.committed.trim(), blob: blob && blob.size ? blob : null };
+  }
+  cancel() { this.active = false; try { this.r && this.r.abort(); } catch (e) {} try { this.mr && this.mr.state !== 'inactive' && this.mr.stop(); } catch (e) {} this.release(); }
+  release() { if (this.stream) this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+}
+
+let rec = null, timerI = null, wake = null, recInline = false;
+async function startRecording() {
+  if (rec) return;
+  rec = new Recorder();
+  try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; }
+  const R = rec, t0 = Date.now();
+  recInline = tab === 'home';
+  const recHTML = `<div class="rec${recInline ? ' homerec' : ''}">
+      <div class="recstate"><span class="dot"></span><span id="recLbl">Ich höre zu …</span></div>
+      <div class="timer" id="recTime">0:00</div>
+      <div class="live" id="live"><div class="guide ph">Sprich einfach los, so wie es dir einfällt. Zum Beispiel:<br><b>„Freitag 10 Uhr Steuerberater, Unterlagen mitnehmen“</b><br><b>„Ich muss noch Getränke bestellen“</b><br><b>„Idee: im Sommer Eiskaffee auf die Karte“</b><small>Marko Orga sortiert selbst. Wer ganz sicher gehen will, sagt am Anfang „Notiz“, „To-Do“ oder „Kalender“.</small></div></div>
+      <div class="recbtns">
+        <button class="rb" id="recCancel"><span>${ICON.trash}</span>Verwerfen</button>
+        <button class="rb go" id="recStop"><span>${ICON.send}</span>Fertig</button>
+      </div></div>`;
+  let s;
+  if (recInline) { $('#list').innerHTML = `<div class="home">${recHTML}</div>`; s = $('#list'); }
+  else s = openSheet(recHTML, () => cancelRecording());
+  const upd = () => {
+    const t = R.text(); const el = $('#live'); if (!el) return;
+    if (t) { el.innerHTML = esc(R.committed) + (R.sess ? ' <i>' + esc(R.sess) + '</i>' : ''); el.scrollTop = el.scrollHeight; }
+  };
+  timerI = setInterval(() => {
+    const sec = Math.floor((Date.now() - t0) / 1000); const el = $('#recTime'); if (el) el.textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    if (sec >= 600 && rec === R) finishRecording(Date.now() - t0); // Sicherheitsgrenze: 10 Minuten
+  }, 250);
+  s.querySelector('#recCancel').onclick = () => cancelRecording();
+  s.querySelector('#recStop').onclick = () => finishRecording(Date.now() - t0);
+  try {
+    await R.start(true, upd);
+    if (R.srErr) $('#recLbl').textContent = 'Aufnahme läuft (ohne Live-Text)';
+  } catch (e) {
+    clearInterval(timerI); rec = null; releaseWake(); endRecUI();
+    ask('Kein Zugriff aufs Mikrofon. Bitte in den iPhone-Einstellungen für Safari das Mikrofon erlauben.', 'OK');
+  }
+}
+function releaseWake() { try { wake && wake.release(); } catch (e) {} wake = null; }
+async function cancelRecording() {
+  if (rec && rec.text()) { if (!(await ask('Aufnahme verwerfen?', 'Verwerfen', true))) return; }
+  clearInterval(timerI); if (rec) rec.cancel(); rec = null; releaseWake(); endRecUI();
+}
+function endRecUI() { if (recInline) { recInline = false; render(); } else closeSheet(); }
+async function finishRecording(ms) {
+  clearInterval(timerI);
+  const lbl = $('#recLbl'); if (lbl) lbl.textContent = 'Wird verarbeitet …';
+  const r = rec;
+  const out = await r.stop();
+  rec = null; releaseWake();
+  if (recInline) { recInline = false; render(); }
+  openReview(out.text, out.blob, ms, r.srErr);
+}
+$('#micBtn').addEventListener('click', startRecording);
+
+/* ================= Formular (gemeinsam für Prüfen + Bearbeiten) ================= */
+function formHTML(d) {
+  const opts = P.reminderOptions(d.time);
+  return `<div class="lbl">Wohin damit?</div>
+    <div class="seg" id="fType">${[['termin', 'Kalender'], ['todo', 'To-Do'], ['notiz', 'Notiz']].map(([v, l]) => `<button data-v="${v}" aria-pressed="${d.type === v}">${l}</button>`).join('')}</div>
+    <div class="lbl">Titel</div>
+    <input class="field" id="fTitle" value="${esc(d.title)}" maxlength="80" autocomplete="off" enterkeyhint="done">
+    ${d.type === 'termin' ? `
+      <div class="two" style="margin-top:12px">
+        <div><div class="lbl" style="margin-top:0">Datum</div><input class="field" type="date" id="fDate" value="${esc(d.date || '')}"></div>
+        <div><div class="lbl" style="margin-top:0">Uhrzeit</div><input class="field" type="time" id="fTime" value="${esc(d.time || '')}"></div>
+      </div>
+      ${d.time ? '' : '<div class="hint">Ohne Uhrzeit = ganztägig</div>'}
+      <div class="lbl">Erinnern</div>
+      <div class="chips" id="fRem">${opts.map(o => `<button class="chip" data-v="${o.v}" aria-pressed="${(d.reminders || []).includes(o.v)}">${o.l}</button>`).join('')}</div>` : ''}`;
+}
+function bindForm(root, d, onChange) {
+  const re = () => { const box = root.querySelector('#form'); box.innerHTML = formHTML(d); bindForm(root, d, onChange); };
+  root.querySelectorAll('#fType button').forEach(b => b.onclick = () => {
+    const v = b.dataset.v; if (v === d.type) return;
+    d.manual.type = true;
+    if (v === 'termin') { d.date = d.date || d._date || todayStr(); d.time = d.time || d._time || null; if (!d.manual.rem) d.reminders = P.defaultReminders(d.date, d.time); }
+    else if (d.type === 'termin') { d._date = d.date; d._time = d.time; d.date = null; d.time = null; d.reminders = []; }
+    d.type = v; re(); onChange && onChange();
+  });
+  const ti = root.querySelector('#fTitle'); ti.oninput = () => { d.title = ti.value; d.manual.title = true; };
+  const fd = root.querySelector('#fDate'), ft = root.querySelector('#fTime');
+  if (fd) fd.onchange = () => { d.date = fd.value || todayStr(); d.manual.date = true; if (!d.manual.rem) d.reminders = P.defaultReminders(d.date, d.time); re(); };
+  if (ft) ft.onchange = () => {
+    const had = !!d.time; d.time = ft.value || null; d.manual.date = true;
+    if (had !== !!d.time || !d.manual.rem) d.reminders = P.defaultReminders(d.date, d.time);
+    re();
+  };
+  root.querySelectorAll('#fRem .chip').forEach(c => c.onclick = () => {
+    const v = +c.dataset.v; d.manual.rem = true;
+    d.reminders = d.reminders.includes(v) ? d.reminders.filter(x => x !== v) : [...d.reminders, v];
+    c.setAttribute('aria-pressed', d.reminders.includes(v));
+  });
+}
+function applyParse(d) {
+  const p = P.parse(d.text);
+  if (!d.manual.type) d.type = p.type;
+  if (!d.manual.title) d.title = p.title;
+  d.detail = p.detail;
+  if (!d.manual.date) { d.date = d.type === 'termin' ? (p.date || d.date || todayStr()) : null; d.time = d.type === 'termin' ? p.time : null; }
+  if (!d.manual.rem) d.reminders = d.type === 'termin' ? P.defaultReminders(d.date, d.time) : [];
+}
+
+/* ================= Audio-Player ================= */
+function playerHTML() { return `<div class="player"><button class="play" id="pBtn" aria-label="Anhören">${ICON.play}</button><div class="bar" id="pBar"><b></b></div><span class="dur" id="pDur">0:00</span></div>`; }
+function bindPlayer(root, blob, ms) {
+  const a = new Audio(); const url = URL.createObjectURL(blob); a.src = url; a.preload = 'metadata';
+  const fmt = s => isFinite(s) ? Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') : '0:00';
+  const total = () => (isFinite(a.duration) && a.duration > 0 ? a.duration : (ms || 0) / 1000);
+  const btn = root.querySelector('#pBtn'), bar = root.querySelector('#pBar'), dur = root.querySelector('#pDur');
+  dur.textContent = fmt(total());
+  a.onloadedmetadata = () => { dur.textContent = fmt(total()); };
+  a.ontimeupdate = () => { bar.firstChild.style.width = Math.min(100, a.currentTime / (total() || 1) * 100) + '%'; dur.textContent = fmt(a.currentTime) + ' / ' + fmt(total()); };
+  a.onended = () => { btn.innerHTML = ICON.play; bar.firstChild.style.width = '0%'; };
+  btn.onclick = () => { if (a.paused) { a.play().then(() => { btn.innerHTML = ICON.pause; }).catch(() => toast('Abspielen nicht möglich')); } else { a.pause(); btn.innerHTML = ICON.play; } };
+  bar.onclick = e => { const r = bar.getBoundingClientRect(); a.currentTime = Math.max(0, (e.clientX - r.left) / r.width) * total(); };
+  return () => { a.pause(); URL.revokeObjectURL(url); };
+}
+
+/* ================= Prüfen ================= */
+function splitChunks(t) {
+  let parts = (t.match(/[^.!?,;]+[.!?,;]*/g) || []).map(s => s.trim()).filter(Boolean);
+  const out = [];
+  parts.forEach(p => {
+    const w = p.split(/\s+/);
+    if (w.length <= 12) out.push(p); else for (let i = 0; i < w.length; i += 8) out.push(w.slice(i, i + 8).join(' '));
+  });
+  return out;
+}
+function openReview(text, blob, ms, srErr) {
+  const d = { text, manual: {}, reminders: [] };
+  applyParse(d);
+  let sel = -1, editMode = !text, stopPlayer = null, mini = null;
+  const s = openSheet(`<div class="sh"><h2>Prüfen</h2><button class="iconbtn" id="rvClose" aria-label="Schließen">${ICON.close}</button></div>
+    ${blob ? playerHTML() : ''}
+    <div class="lbl">Das hast du gesagt</div>
+    <div id="trBox"></div>
+    <div id="form"></div>
+    <div class="actions"><button class="btn" id="rvAgain">Neu aufnehmen</button><button class="btn primary" id="rvSave">Speichern</button></div>`, () => discard());
+  if (blob) stopPlayer = bindPlayer(s, blob, ms);
+  const trBox = s.querySelector('#trBox');
+  const paintTr = () => {
+    if (editMode) {
+      trBox.innerHTML = `<textarea id="trEdit" placeholder="Hier tippen – oder auf der Tastatur das Mikrofon antippen und diktieren.">${esc(d.text)}</textarea>
+        ${!text && srErr ? `<div class="hint">${srErr === 'service-not-allowed' || srErr === 'not-allowed' ? 'Die Spracherkennung ist auf diesem iPhone ausgeschaltet. Einschalten: Einstellungen → Allgemein → Tastatur → „Diktierfunktion aktivieren“. Bis dahin: ' : 'Die automatische Abschrift hat hier nicht geklappt. '}Auf der iPhone-Tastatur unten rechts das Mikrofon antippen – dann diktierst du direkt ins Feld.</div>` : ''}
+        ${d.text ? '<button class="linkbtn" id="trDone">Fertig mit Tippen</button>' : ''}`;
+      const ta = trBox.querySelector('#trEdit');
+      ta.oninput = () => { d.text = ta.value; reparse(); };
+      const dn = trBox.querySelector('#trDone'); if (dn) dn.onclick = () => { editMode = false; paintTr(); };
+      return;
+    }
+    const ch = splitChunks(d.text);
+    trBox.innerHTML = `<div class="tr">${ch.map((c, i) => `<span class="ch${i === sel ? ' sel' : ''}" data-i="${i}">${esc(c)}</span>`).join(' ')}</div>
+      ${sel < 0 ? `<div class="hint">Tippe auf einen Teil, um nur diesen neu zu sprechen.</div><button class="linkbtn" id="trType">Text selbst ändern</button>`
+        : mini ? `<div class="live" id="miniLive" style="margin-top:10px;min-height:60px"><span class="ph">Sprich den Teil jetzt neu …</span></div><div class="chbar"><button class="pill dark" id="miniDone">${ICON.check} Übernehmen</button><button class="pill" id="miniCancel">Abbrechen</button></div>`
+        : `<div class="chbar">${SR ? `<button class="pill dark" id="chRe">${ICON.mic} Neu sprechen</button>` : ''}<button class="pill danger" id="chDel">Entfernen</button><button class="pill" id="chNo">Abbrechen</button></div>`}`;
+    trBox.querySelectorAll('.ch').forEach(sp => sp.onclick = () => { if (mini) return; sel = +sp.dataset.i === sel ? -1 : +sp.dataset.i; paintTr(); });
+    const q = id => trBox.querySelector(id);
+    if (q('#trType')) q('#trType').onclick = () => { editMode = true; paintTr(); };
+    if (q('#chNo')) q('#chNo').onclick = () => { sel = -1; paintTr(); };
+    if (q('#chDel')) q('#chDel').onclick = () => { const c = splitChunks(d.text); c.splice(sel, 1); d.text = c.join(' '); sel = -1; paintTr(); reparse(); };
+    if (q('#chRe')) q('#chRe').onclick = async () => {
+      mini = new Recorder(); paintTr();
+      const ml = () => { const el = trBox.querySelector('#miniLive'); if (el && mini && mini.text()) el.textContent = mini.text(); };
+      try { await mini.start(false, ml); } catch (e) { mini = null; paintTr(); }
+    };
+    if (q('#miniCancel')) q('#miniCancel').onclick = () => { mini.cancel(); mini = null; paintTr(); };
+    if (q('#miniDone')) q('#miniDone').onclick = async () => {
+      const m = mini; const out = await m.stop(); mini = null;
+      if (out.text) {
+        const c = splitChunks(d.text); const end = (c[sel].match(/[.!?,;]$/) || [''])[0];
+        c[sel] = out.text.replace(/[.!?,;]$/, '') + end; d.text = c.join(' '); reparse();
+      } else toast('Nichts verstanden – bitte nochmal');
+      sel = -1; paintTr();
+    };
+  };
+  const paintForm = () => { s.querySelector('#form').innerHTML = formHTML(d); bindForm(s, d); };
+  const reparse = () => { applyParse(d); paintForm(); };
+  paintTr(); paintForm();
+
+  function cleanup() { if (mini) { mini.cancel(); mini = null; } if (stopPlayer) stopPlayer(); }
+  async function discard() {
+    if (d.text && !(await ask('Diese Aufnahme verwerfen?', 'Verwerfen', true))) return;
+    cleanup(); closeSheet();
+  }
+  s.querySelector('#rvClose').onclick = discard;
+  s.querySelector('#rvAgain').onclick = async () => {
+    if (d.text && !(await ask('Nochmal ganz neu aufnehmen? Der Text hier wird verworfen.', 'Neu aufnehmen'))) return;
+    cleanup(); closeSheet(); setTimeout(startRecording, 280);
+  };
+  s.querySelector('#rvSave').onclick = async () => {
+    if (!d.text.trim() && !d.manual.title) return toast('Es gibt noch keinen Text – bitte sprechen oder tippen');
+    const it = {
+      id: uid(), type: d.type, title: (d.title || '').trim() || (d.type === 'termin' ? 'Termin' : d.type === 'todo' ? 'To-Do' : 'Notiz'),
+      detail: d.detail || '', text: d.text.trim(), date: d.type === 'termin' ? d.date : null, time: d.type === 'termin' ? d.time : null,
+      reminders: d.type === 'termin' ? d.reminders : [], fired: [], notified: [], done: false, deleted: false, createdAt: Date.now(), hasAudio: !!blob
+    };
+    items.push(it); save();
+    if (blob) await audioOp('put', it.id, blob);
+    cleanup(); closeSheet();
+    if (tab !== 'home') tab = it.type;
+    render();
+    toast(it.type === 'termin' ? 'Im Kalender: ' + dayLabel(it.date).split(' · ')[0] + (it.time ? ', ' + it.time : '') : it.type === 'todo' ? 'Bei den To-Dos gespeichert' : 'Als Notiz gespeichert');
+  };
+}
+
+/* ================= Eintrag ansehen / bearbeiten ================= */
+async function openDetail(it) {
+  const d = { type: it.type, title: it.title, date: it.date, time: it.time, reminders: [...(it.reminders || [])], manual: { type: true, title: true, date: true, rem: true } };
+  let stopPlayer = null;
+  const s = openSheet(`<div class="sh"><h2>${it.type === 'termin' ? 'Termin' : it.type === 'todo' ? 'To-Do' : 'Notiz'}</h2><button class="iconbtn" id="dtClose" aria-label="Schließen">${ICON.close}</button></div>
+    <div id="pl"></div>
+    <div class="lbl">${it.type === 'notiz' ? 'Text' : 'Ursprünglich gesagt'}</div><textarea id="dtText" placeholder="Kein Text">${esc(it.text)}</textarea>
+    <div id="form"></div>
+    <div class="lbl">${it.type === 'termin' ? 'Notizen & Fotos für die Erinnerung' : 'Notizen & Fotos'}</div>
+    <div id="attBox"></div>
+    <div class="chbar" id="attBtns"><button class="pill dark" id="attSpeak">${ICON.mic} Sprechen</button><button class="pill" id="attPhoto">${ICON_IMG} Foto</button><button class="pill" id="attType">Schreiben</button></div>
+    <div id="attWork"></div>
+    <input type="file" id="attFile" accept="image/*" multiple class="hide">
+    <div class="actions">
+      <button class="btn danger" id="dtDel">Löschen</button><button class="btn primary" id="dtOk">Fertig</button>
+      ${it.type === 'termin' ? '<button class="btn full" id="dtIcs">Zusätzlich in den iPhone-Kalender</button>' : ''}
+    </div>`, () => commit());
+  s.querySelector('#form').innerHTML = formHTML(d);
+  bindForm(s, d, () => { const ib = s.querySelector('#dtIcs'); if (ib) ib.classList.toggle('hide', d.type !== 'termin'); });
+  const att = setupAttachments(s, it, d);
+  if (it.hasAudio) { const b = await audioOp('get', it.id); if (b && s.querySelector('#pl')) { s.querySelector('#pl').innerHTML = playerHTML(); stopPlayer = bindPlayer(s, b); } }
+  function commit() {
+    att.cleanup();
+    const changedWhen = it.date !== d.date || it.time !== d.time || JSON.stringify(it.reminders) !== JSON.stringify(d.reminders);
+    const nt = s.querySelector('#dtText'); if (nt && nt.value !== it.text) { it.text = nt.value.trim(); if (!d.manual.detailKeep) it.detail = P.parse(it.text).detail; }
+    it.type = d.type; it.title = (d.title || '').trim() || it.title;
+    it.date = d.type === 'termin' ? d.date : null; it.time = d.type === 'termin' ? d.time : null;
+    it.reminders = d.type === 'termin' ? d.reminders : [];
+    if (changedWhen) { it.fired = []; it.notified = []; }
+    save(); if (stopPlayer) stopPlayer(); closeSheet(); render();
+  }
+  s.querySelector('#dtClose').onclick = commit;
+  s.querySelector('#dtOk').onclick = commit;
+  s.querySelector('#dtDel').onclick = async () => {
+    if (!(await ask('„' + it.title + '“ in den Papierkorb legen?', 'Löschen', true))) return;
+    att.cleanup(); it.deleted = true; it.deletedAt = Date.now(); save(); if (stopPlayer) stopPlayer(); closeSheet(); render();
+    toast('Im Papierkorb', () => { it.deleted = false; save(); render(); });
+  };
+  const ib = s.querySelector('#dtIcs');
+  if (ib) ib.onclick = () => { commit(); exportICS(it); };
+}
+
+/* ================= Anhänge: Sprachnotizen, Text, Fotos ================= */
+function delBlobs(it) { audioOp('del', it.id); (it.attachments || []).forEach(a => audioOp('del', a.id)); }
+async function shrinkPhoto(file) {
+  let src;
+  try { src = await createImageBitmap(file); } catch (e) {
+    src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Foto kann nicht gelesen werden')); im.src = URL.createObjectURL(file); });
+  }
+  const k = Math.min(1, 1600 / Math.max(src.width, src.height));
+  const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(b => res(b), 'image/jpeg', 0.82));
+}
+function setupAttachments(s, it, d) {
+  it.attachments = Array.isArray(it.attachments) ? it.attachments : [];
+  const box = s.querySelector('#attBox'), work = s.querySelector('#attWork'), btns = s.querySelector('#attBtns');
+  const urls = [];
+  let rec2 = null, t2 = null, playing = null;
+  const fmtT = ms => { const x = Math.floor(ms / 1000); return Math.floor(x / 60) + ':' + String(x % 60).padStart(2, '0'); };
+  const persist = () => { save(); };
+  // Bei einem Termin mit Uhrzeit: einmalig "15 Min. vorher" dazunehmen, damit die Notizen kurz vorher kommen
+  const add15 = () => {
+    if (it.type !== 'termin' || !it.time || it.auto15) return;
+    it.auto15 = true;
+    const at = P.anchor(it.date, it.time);
+    if (at - Date.now() > 15 * 60000 && !d.reminders.includes(15)) {
+      d.reminders = [...d.reminders, 15]; d.manual.rem = true;
+      const f = s.querySelector('#form'); if (f) { f.innerHTML = formHTML(d); bindForm(s, d); }
+      toast('Erinnerung 15 Min. vorher eingeschaltet');
+    }
+  };
+  async function paint() {
+    if (playing) { playing.audio.pause(); playing = null; }
+    urls.splice(0).forEach(u => URL.revokeObjectURL(u));
+    const notes = it.attachments.filter(a => a.kind !== 'photo'), photos = it.attachments.filter(a => a.kind === 'photo');
+    box.innerHTML = (notes.length ? notes.map(a => `<div class="att" data-a="${esc(a.id)}">
+        ${a.kind === 'voice' && a.hasAudio ? `<button class="play" data-p="${esc(a.id)}" aria-label="Anhören">${ICON.play}</button>` : ''}
+        <div class="tx">${a.text ? esc(a.text) : '<i>Sprachnotiz</i>'}<small>${esc(new Date(a.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${a.kind === 'voice' && a.ms ? ' · ' + fmtT(a.ms) : ''}</small></div>
+        <button class="x" data-x="${esc(a.id)}" aria-label="Notiz löschen">${ICON.trash}</button></div>`).join('') : '')
+      + (photos.length ? `<div class="photos">${photos.map(a => `<button data-v="${esc(a.id)}" aria-label="Foto ansehen"><img alt=""></button>`).join('')}</div>` : '')
+      + (!it.attachments.length ? '<div class="hint">Noch nichts. Sprich z. B. „Versichertenkarte mitnehmen“ oder mach ein Foto vom Brief.</div>' : '');
+    box.querySelectorAll('[data-x]').forEach(b => b.onclick = async () => {
+      if (!(await ask('Diese Notiz löschen?', 'Löschen', true))) return;
+      it.attachments = it.attachments.filter(a => a.id !== b.dataset.x); audioOp('del', b.dataset.x); persist(); paint();
+    });
+    box.querySelectorAll('[data-p]').forEach(b => b.onclick = async () => {
+      if (playing && playing.id === b.dataset.p) { playing.audio.pause(); playing.btn.innerHTML = ICON.play; playing = null; return; }
+      if (playing) { playing.audio.pause(); playing.btn.innerHTML = ICON.play; playing = null; }
+      const blob = await audioOp('get', b.dataset.p); if (!blob) return toast('Aufnahme nicht gefunden');
+      const a = new Audio(); const u = URL.createObjectURL(blob); urls.push(u); a.src = u;
+      const me = { id: b.dataset.p, audio: a, btn: b }; playing = me;
+      a.onended = () => { b.innerHTML = ICON.play; if (playing === me) playing = null; };
+      a.play().then(() => { b.innerHTML = ICON.pause; }).catch(() => { playing = null; toast('Abspielen nicht möglich'); });
+    });
+    for (const btn of box.querySelectorAll('[data-v]')) {
+      const blob = await audioOp('get', btn.dataset.v);
+      if (blob && btn.isConnected) { const u = URL.createObjectURL(blob); urls.push(u); btn.querySelector('img').src = u; }
+      btn.onclick = () => openViewer(btn.dataset.v);
+    }
+  }
+  function openViewer(id) {
+    const img = box.querySelector(`[data-v="${CSS.escape(id)}"] img`); if (!img || !img.src) return;
+    const v = document.createElement('div'); v.className = 'viewer';
+    v.innerHTML = `<div class="vbar"><button class="del">Löschen</button><button class="cl">Schließen</button></div><img alt="Foto">`;
+    v.querySelector('img').src = img.src;
+    document.body.appendChild(v);
+    v.querySelector('.cl').onclick = () => v.remove();
+    v.querySelector('.del').onclick = async () => {
+      if (!(await ask('Dieses Foto löschen?', 'Löschen', true))) return;
+      it.attachments = it.attachments.filter(a => a.id !== id); audioOp('del', id); persist(); v.remove(); paint();
+    };
+  }
+  function stopRec() { clearInterval(t2); if (rec2) rec2.cancel(); rec2 = null; work.innerHTML = ''; btns.classList.remove('hide'); }
+  s.querySelector('#attSpeak').onclick = async () => {
+    if (rec2) return;
+    rec2 = new Recorder(); const R = rec2, t0 = Date.now();
+    btns.classList.add('hide');
+    work.innerHTML = `<div class="attrec"><div class="recstate"><span class="dot"></span><span id="arLbl">Ich höre zu …</span><span id="arT" style="margin-left:auto">0:00</span></div>
+      <div class="live" id="arLive"><span class="ph">Sprich deine Notiz …</span></div>
+      <div class="chbar"><button class="pill dark" id="arDone">${ICON.check} Fertig</button><button class="pill" id="arCancel">Verwerfen</button></div></div>`;
+    t2 = setInterval(() => { const el = work.querySelector('#arT'); if (el) el.textContent = fmtT(Date.now() - t0); if (Date.now() - t0 > 300000) work.querySelector('#arDone').click(); }, 250);
+    work.querySelector('#arCancel').onclick = stopRec;
+    work.querySelector('#arDone').onclick = async () => {
+      clearInterval(t2); const lbl = work.querySelector('#arLbl'); if (lbl) lbl.textContent = 'Wird gespeichert …';
+      const out = await R.stop(); rec2 = null; work.innerHTML = ''; btns.classList.remove('hide');
+      if (!out.text && !out.blob) return toast('Nichts aufgenommen');
+      const a = { id: uid(), kind: 'voice', text: out.text, hasAudio: !!out.blob, ms: Date.now() - t0, createdAt: Date.now() };
+      if (out.blob) await audioOp('put', a.id, out.blob);
+      it.attachments.push(a); persist(); add15(); paint();
+    };
+    try { await R.start(true, () => { const el = work.querySelector('#arLive'); if (el && R.text()) el.textContent = R.text(); }); if (R.srErr) { const l = work.querySelector('#arLbl'); if (l) l.textContent = 'Aufnahme läuft (ohne Live-Text)'; } }
+    catch (e) { stopRec(); ask('Kein Zugriff aufs Mikrofon. Bitte in den iPhone-Einstellungen erlauben.', 'OK'); }
+  };
+  s.querySelector('#attType').onclick = () => {
+    btns.classList.add('hide');
+    work.innerHTML = `<div class="attnote"><textarea id="anText" placeholder="Notiz eingeben – oder auf der Tastatur das Mikrofon nutzen"></textarea><div class="chbar"><button class="pill dark" id="anOk">${ICON.check} Hinzufügen</button><button class="pill" id="anNo">Abbrechen</button></div></div>`;
+    const ta = work.querySelector('#anText'); ta.focus();
+    work.querySelector('#anNo').onclick = () => { work.innerHTML = ''; btns.classList.remove('hide'); };
+    work.querySelector('#anOk').onclick = () => {
+      const t = ta.value.trim(); work.innerHTML = ''; btns.classList.remove('hide'); if (!t) return;
+      it.attachments.push({ id: uid(), kind: 'note', text: t.slice(0, 4000), createdAt: Date.now() }); persist(); add15(); paint();
+    };
+  };
+  const fileIn = s.querySelector('#attFile');
+  s.querySelector('#attPhoto').onclick = () => fileIn.click();
+  fileIn.onchange = async () => {
+    const files = Array.from(fileIn.files || []).slice(0, 10); fileIn.value = '';
+    let n = 0;
+    for (const f of files) {
+      try { const b = await shrinkPhoto(f); if (!b) continue; const a = { id: uid(), kind: 'photo', createdAt: Date.now() }; await audioOp('put', a.id, b); it.attachments.push(a); n++; }
+      catch (e) { toast(e.message || 'Foto konnte nicht gespeichert werden'); }
+    }
+    if (n) { persist(); add15(); paint(); toast(n === 1 ? 'Foto gespeichert' : n + ' Fotos gespeichert'); }
+  };
+  paint();
+  return { cleanup() { stopRec(); if (playing) { playing.audio.pause(); playing = null; } urls.splice(0).forEach(u => URL.revokeObjectURL(u)); } };
+}
+
+/* ================= iPhone-Kalender (.ics) ================= */
+function exportICS(it) {
+  const e = v => String(v || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+  const p = s => s.replace(/[-:]/g, '');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  let start, end;
+  if (it.time) { const a = P.anchor(it.date, it.time), b = new Date(+a + 3600000); const f = x => P.ymd(x).replace(/-/g, '') + 'T' + String(x.getHours()).padStart(2, '0') + String(x.getMinutes()).padStart(2, '0') + '00'; start = 'DTSTART:' + f(a); end = 'DTEND:' + f(b); }
+  else { const n = parseD(it.date); n.setDate(n.getDate() + 1); start = 'DTSTART;VALUE=DATE:' + p(it.date); end = 'DTEND;VALUE=DATE:' + P.ymd(n).replace(/-/g, ''); }
+  const alarms = (it.reminders || []).map(r => { const m = it.time ? -r : 480 - r; return `BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(it.title)}\r\nTRIGGER:${m < 0 ? '-' : ''}PT${Math.abs(m)}M\r\nEND:VALARM`; }).join('\r\n');
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Marko Orga//DE', 'BEGIN:VEVENT', 'UID:' + it.id + '@marko-orga', 'DTSTAMP:' + stamp, start, end, 'SUMMARY:' + e(it.title), 'DESCRIPTION:' + e([it.text].concat((it.attachments || []).filter(a => a.kind !== 'photo' && a.text).map(a => '– ' + a.text)).filter(Boolean).join('\n')), alarms, 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  downloadBlob(new Blob([ics], { type: 'text/calendar' }), 'termin.ics');
+}
+async function downloadBlob(blob, name) {
+  try {
+    const f = new File([blob], name, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.target = '_blank';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+
+/* ================= Menü, Papierkorb, Sicherung ================= */
+function purgeTrash() {
+  const lim = Date.now() - 30 * 864e5;
+  items.filter(i => i.deleted && i.deletedAt < lim).forEach(delBlobs);
+  items = items.filter(i => !(i.deleted && i.deletedAt < lim)); save();
+}
+$('#menuBtn').addEventListener('click', openMenu);
+function openMenu() {
+  const trash = items.filter(i => i.deleted).length;
+  const notifOk = 'Notification' in window;
+  const s = openSheet(`<div class="sh"><h2>Menü</h2><button class="iconbtn" id="mClose" aria-label="Schließen">${ICON.close}</button></div>
+    <div class="menu">
+      <button class="mi" id="mLock">Sperre mit Face ID <span>${lockCfg() ? 'an' : 'aus'}</span></button>
+      <button class="mi" id="mSig">Signatur für E-Mails <span>ändern</span></button>
+      <button class="mi" id="mTrash">Papierkorb <span>${trash ? trash + ' Einträge' : 'leer'}</span></button>
+      ${notifOk ? `<button class="mi" id="mNotif">Mitteilungen <span>${Notification.permission === 'granted' ? 'erlaubt' : Notification.permission === 'denied' ? 'blockiert' : 'erlauben'}</span></button>` : ''}
+      <button class="mi" id="mExp">Sicherung speichern <span>Datei</span></button>
+      <button class="mi" id="mImp">Sicherung laden <span>Datei</span></button>
+      <p><b>So funktioniert’s:</b> Mikrofon antippen, reden, auf <b>Fertig</b> tippen. Marko Orga sortiert selbst: Mit Datum oder Uhrzeit → Kalender. Mit „muss“, „kaufen“, „anrufen“ usw. → To-Dos. Alles andere → Notizen.</p>
+      <p><b>Erinnerungen</b> erscheinen in der App, sobald du sie öffnest. Wer ganz sicher eine Mitteilung aufs Sperrbild will: im Termin auf „Zusätzlich in den iPhone-Kalender“ tippen.</p>
+      <p><b>E-Mails:</b> Screenshot der Mail hochladen (oder den Text einfügen). Marko Orga liest ihn direkt auf dem iPhone und schlägt drei fertige Antworten vor. „Alles kopieren“ kopiert Betreff und Text zusammen – in der Mail-App einfügen, dann die erste Zeile (Betreff) ausschneiden und oben ins Betreff-Feld einfügen.</p>
+      <p><b>Gelöschtes</b> bleibt 30 Tage im Papierkorb und kann wiederhergestellt werden.</p>
+      <p style="font-size:13px">Alles bleibt auf diesem iPhone – auch die E-Mail-Screenshots werden direkt auf dem Gerät gelesen. Keine Konten, keine Kosten. Version 4.5</p>
+    </div>`);
+  s.querySelector('#mClose').onclick = closeSheet;
+  s.querySelector('#mTrash').onclick = openTrash;
+  s.querySelector('#mSig').onclick = () => openSigSetup();
+  s.querySelector('#mLock').onclick = openLockSetup;
+  const n = s.querySelector('#mNotif');
+  if (n) n.onclick = async () => {
+    if (Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} openMenu(); }
+    else if (Notification.permission === 'denied') ask('Mitteilungen sind blockiert. Du kannst sie in den iPhone-Einstellungen unter Mitteilungen → Marko Orga wieder erlauben.', 'OK');
+    else if (isIOS && !standalone) ask('Mitteilungen gehen auf dem iPhone nur, wenn Marko Orga auf dem Home-Bildschirm liegt.', 'OK');
+  };
+  s.querySelector('#mExp').onclick = () => downloadBlob(new Blob([JSON.stringify({ app: 'marco-orga', v: 1, at: Date.now(), items }, null, 1)], { type: 'application/json' }), 'marko-orga-sicherung-' + todayStr() + '.json');
+  s.querySelector('#mImp').onclick = () => $('#importFile').click();
+}
+$('#importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text()); const inc = Array.isArray(data) ? data : data.items;
+    if (!Array.isArray(inc)) throw 0;
+    const have = new Set(items.map(i => i.id)); let n = 0;
+    const D = /^\d{4}-\d{2}-\d{2}$/, T = /^\d{2}:\d{2}$/, str = (v, m) => typeof v === 'string' ? v.slice(0, m) : '';
+    inc.forEach(i => {
+      if (!i || typeof i !== 'object' || typeof i.id !== 'string' || have.has(i.id)) return;
+      const type = ['termin', 'todo', 'notiz'].includes(i.type) ? i.type : 'notiz';
+      const date = type === 'termin' && D.test(i.date) ? i.date : null;
+      items.push({ id: i.id.slice(0, 40), type: date ? type : (type === 'termin' ? 'notiz' : type), title: str(i.title, 120) || 'Eintrag', detail: str(i.detail, 2000), text: str(i.text, 8000),
+        date, time: date && T.test(i.time) ? i.time : null, reminders: date && Array.isArray(i.reminders) ? i.reminders.filter(r => [0, 60, 1440, 10080].includes(r)) : [],
+        fired: [], notified: [], done: !!i.done, doneAt: i.done ? (+i.doneAt || Date.now()) : null, deleted: !!i.deleted, deletedAt: i.deleted ? (+i.deletedAt || Date.now()) : null,
+        createdAt: +i.createdAt || Date.now(), hasAudio: false,
+        attachments: Array.isArray(i.attachments) ? i.attachments.filter(a => a && typeof a.text === 'string' && a.text.trim()).slice(0, 50).map(a => ({ id: uid(), kind: 'note', text: a.text.slice(0, 4000), createdAt: +a.createdAt || Date.now() })) : [] });
+      have.add(i.id); n++;
+    });
+    save(); closeSheet(); render(); toast(n + ' Einträge geladen');
+  } catch (x) { toast('Diese Datei passt nicht'); }
+});
+function openTrash() {
+  const del = items.filter(i => i.deleted).sort((a, b) => b.deletedAt - a.deletedAt);
+  const s = openSheet(`<div class="sh"><h2>Papierkorb</h2><button class="iconbtn" id="tClose" aria-label="Schließen">${ICON.close}</button></div>
+    ${del.length ? `<ul>${del.map(i => `<li class="row" data-id="${esc(i.id)}"><div class="body"><div class="t">${esc(i.title)}</div><div class="meta">${esc(i.date ? whenText(i) : { todo: 'To-Do', notiz: 'Notiz', termin: 'Termin' }[i.type])}</div>
+      <div class="chbar"><button class="pill dark" data-a="back">Wiederherstellen</button><button class="pill danger" data-a="kill">Endgültig löschen</button></div></div></li>`).join('')}</ul>` : '<div class="empty">Der Papierkorb ist leer.</div>'}`);
+  s.querySelector('#tClose').onclick = closeSheet;
+  s.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => {
+    const it = items.find(i => i.id === b.closest('.row').dataset.id);
+    if (b.dataset.a === 'back') { it.deleted = false; save(); render(); openTrash(); toast('Wiederhergestellt'); }
+    else if (await ask('Endgültig löschen? Das kann nicht rückgängig gemacht werden.', 'Endgültig löschen', true)) { items = items.filter(i => i !== it); delBlobs(it); save(); render(); openTrash(); }
+  });
+}
+
+/* ================= Signatur ================= */
+const SIGKEY = 'marcoorga.sig';
+const SIG_DEFAULT = 'Mit freundlichen Grüssen';
+const sigSet = () => { try { return !!(localStorage.getItem(SIGKEY) || '').trim(); } catch (e) { return false; } };
+function getSig() { try { const v = localStorage.getItem(SIGKEY); return v && v.trim() ? v : SIG_DEFAULT; } catch (e) { return SIG_DEFAULT; } }
+function openSigSetup(after) {
+  const s = openSheet(`<div class="sh"><h2>Signatur</h2><button class="iconbtn" id="gClose" aria-label="Schließen">${ICON.close}</button></div>
+    <p class="guide">Steht unter jeder vorgeschlagenen E-Mail-Antwort. Trag hier deinen Gruß und deinen Namen ein.</p>
+    <textarea id="gText" style="min-height:120px" placeholder="Mit freundlichen Grüssen&#10;&#10;Vorname Nachname">${esc(sigSet() ? getSig() : SIG_DEFAULT + '\n\n')}</textarea>
+    <div class="actions"><button class="btn" id="gReset">Zurücksetzen</button><button class="btn primary" id="gSave">Speichern</button></div>`);
+  s.querySelector('#gClose').onclick = closeSheet;
+  s.querySelector('#gReset').onclick = () => { s.querySelector('#gText').value = SIG_DEFAULT; };
+  s.querySelector('#gSave').onclick = () => { try { localStorage.setItem(SIGKEY, s.querySelector('#gText').value.trim() || SIG_DEFAULT); } catch (e) {} closeSheet(); toast('Signatur gespeichert'); if (after) after(); };
+}
+
+/* ================= Texterkennung (läuft auf dem iPhone, ohne Internet) ================= */
+let ocrWorker = null, ocrProg = null;
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    if (window.Tesseract) return res();
+    const el = document.createElement('script'); el.src = src; el.onload = res;
+    el.onerror = () => rej(new Error('Die Texterkennung konnte nicht geladen werden. Bitte einmal mit Internet öffnen.'));
+    document.head.appendChild(el);
+  });
+}
+async function getOCR() {
+  await loadScript('ocr/tesseract.min.js');
+  if (!ocrWorker) {
+    const base = new URL('ocr/', location.href).href;
+    ocrWorker = await Tesseract.createWorker('deu', 1, {
+      workerPath: base + 'worker.min.js', corePath: base, langPath: base, gzip: true, workerBlobURL: false,
+      logger: m => { if (ocrProg) ocrProg(m); }
+    });
+  }
+  return ocrWorker;
+}
+async function prepImage(file) {
+  // Graustufen, dunkler Modus wird umgedreht (helle Schrift auf Schwarz liest sich schlecht)
+  let src;
+  try { src = await createImageBitmap(file); } catch (e) {
+    src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Bild kann nicht gelesen werden')); im.src = URL.createObjectURL(file); });
+  }
+  const k = Math.min(1, 1600 / src.width, 6000 / src.height);
+  const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0, c.width, c.height);
+  const img = g.getImageData(0, 0, c.width, c.height), px = img.data;
+  let sum = 0;
+  for (let i = 0; i < px.length; i += 4) { const y = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]; px[i] = px[i + 1] = px[i + 2] = y; sum += y; }
+  if (sum / (px.length / 4) < 110) for (let i = 0; i < px.length; i += 4) { px[i] = px[i + 1] = px[i + 2] = 255 - px[i]; }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+/* ================= E-Mails ================= */
+const MKEY = 'marcoorga.mails.v1';
+let mails = [], picked = [], mailBusy = '', mailWish = '', mailPaste = '', wishRec = null;
+try { mails = JSON.parse(localStorage.getItem(MKEY) || '[]'); if (!Array.isArray(mails)) mails = []; } catch (e) { mails = []; }
+function saveMails() { try { localStorage.setItem(MKEY, JSON.stringify(mails.slice(0, 60))); } catch (e) { toast('Speichern fehlgeschlagen'); } }
+function renderMail() {
+  const can = picked.length || mailPaste.trim().length > 20;
+  let h = `<div class="mailnew">
+    <h3>E-Mail beantworten</h3>
+    <p>Mach einen Screenshot von der E-Mail und lade ihn hier hoch. Bei langen Mails einfach mehrere Screenshots.</p>
+    <button class="pick" id="mPick">${ICON_IMG} Screenshot auswählen</button>
+    ${picked.length ? `<div class="thumbs">${picked.map((p, i) => `<div class="thumb"><img src="${p.url}" alt="Screenshot ${i + 1}"><button data-rm="${i}" aria-label="Entfernen">${ICON.close}</button></div>`).join('')}</div>` : ''}
+    <details style="margin-top:10px"><summary class="linkbtn" style="list-style:none;display:inline-flex;align-items:center">Oder Text der Mail einfügen</summary>
+      <textarea id="mPaste" placeholder="Text der E-Mail hier einfügen">${esc(mailPaste)}</textarea></details>
+    <textarea id="mWish" placeholder="Was willst du antworten? (freiwillig) – z. B. „passt, ich komme um 18 Uhr“">${esc(mailWish)}</textarea>
+    <div class="chbar" id="wishBar">${SR ? `<button class="pill" id="mWishMic">${ICON.mic} Wunsch einsprechen</button>` : ''}</div>
+    ${mailBusy ? `<div class="busy"><span class="spin"></span><span id="mBusy">${esc(mailBusy)}</span></div>` : `<button class="btn primary" id="mGo" ${can ? '' : 'disabled'}>Antworten erstellen</button>`}
+  </div>`;
+  if (mails.length) {
+    h += `<div class="group">Letzte E-Mails</div><ul>${mails.map(m => `<li class="row" data-mail="${esc(m.id)}"><div class="body"><div class="t">${esc(m.absender || m.betreff || 'E-Mail')}</div><div class="d">${esc(m.worum)}</div><div class="meta">${esc(new Date(m.createdAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}</div></div></li>`).join('')}</ul>`;
+  }
+  $('#list').innerHTML = h;
+  const L = $('#list');
+  L.querySelector('#mPick').onclick = () => $('#mailFile').click();
+  L.querySelector('#mWish').oninput = e => { mailWish = e.target.value; };
+  const pa = L.querySelector('#mPaste');
+  pa.oninput = e => { mailPaste = e.target.value; const go = L.querySelector('#mGo'); if (go) go.disabled = !(picked.length || mailPaste.trim().length > 20); };
+  if (mailPaste) L.querySelector('details').open = true;
+  L.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const p = picked.splice(+b.dataset.rm, 1)[0]; if (p) URL.revokeObjectURL(p.url); renderMail(); });
+  const go = L.querySelector('#mGo'); if (go) go.onclick = makeReplies;
+  const wm = L.querySelector('#mWishMic');
+  if (wm) wm.onclick = async () => {
+    if (wishRec) {
+      const out = await wishRec.stop(); wishRec = null;
+      if (out.text) mailWish = (mailWish ? mailWish.trim() + ' ' : '') + out.text;
+      return renderMail();
+    }
+    wishRec = new Recorder();
+    wm.innerHTML = `<span class="dot"></span> Fertig`; wm.classList.add('dark');
+    try { await wishRec.start(false, () => { const t = L.querySelector('#mWish'); if (t && wishRec) t.value = (mailWish ? mailWish.trim() + ' ' : '') + wishRec.text(); }); }
+    catch (e) { wishRec = null; renderMail(); toast('Spracherkennung nicht verfügbar – bitte tippen'); }
+  };
+  L.querySelectorAll('[data-mail]').forEach(r => r.onclick = () => { const m = mails.find(x => x.id === r.dataset.mail); if (m) openMail(m); });
+}
+$('#mailFile').addEventListener('change', e => {
+  const files = Array.from(e.target.files || []).filter(f => /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp)$/i.test(f.name));
+  e.target.value = '';
+  files.slice(0, 6 - picked.length).forEach(f => picked.push({ file: f, url: URL.createObjectURL(f) }));
+  if (files.length > 6) toast('Höchstens 6 Screenshots pro E-Mail');
+  renderMail();
+});
+function setBusy(t) { mailBusy = t; const el = document.getElementById('mBusy'); if (el) el.textContent = t; else renderMail(); }
+async function makeReplies() {
+  if (mailBusy) return;
+  if (!sigSet()) { toast('Zuerst einmal deine Signatur eintragen'); return openSigSetup(() => makeReplies()); }
+  if (wishRec) { const out = await wishRec.stop(); wishRec = null; if (out.text) mailWish = (mailWish ? mailWish.trim() + ' ' : '') + out.text; }
+  setBusy('Einen Moment …');
+  try {
+    let text = mailPaste.trim();
+    if (picked.length) {
+      setBusy('Texterkennung wird vorbereitet …');
+      const w = await getOCR();
+      const parts = [];
+      for (let i = 0; i < picked.length; i++) {
+        ocrProg = m => { if (m.status === 'recognizing text') setBusy(`Lese Screenshot ${i + 1} von ${picked.length} … ${Math.round((m.progress || 0) * 100)} %`); };
+        const c = await prepImage(picked[i].file);
+        const r = await w.recognize(c);
+        parts.push(r.data.text || '');
+      }
+      ocrProg = null;
+      text = (parts.join('\n') + (text ? '\n' + text : '')).trim();
+    }
+    if (text.replace(/\W/g, '').length < 15) throw new Error('Auf dem Bild war kaum Text zu erkennen. Tipp: Screenshot ohne Zoom machen – oder den Text der Mail einfügen.');
+    const a = MOMail.analyze(text, new Date());
+    const m = { id: uid(), createdAt: Date.now(), wish: mailWish, email: a.email || '', absender: a.absender, betreff: a.betreff, worum: MOMail.summary(a), frist: a.frist, termin: a.termin, antworten: MOMail.replies(a, mailWish, getSig()), text: a.text.slice(0, 12000) };
+    mails.unshift(m); saveMails();
+    picked.forEach(p => URL.revokeObjectURL(p.url)); picked = []; mailWish = ''; mailPaste = '';
+    mailBusy = ''; renderMail(); openMail(m);
+  } catch (e) {
+    ocrProg = null; mailBusy = ''; renderMail(); ask(e.message || 'Das hat nicht geklappt', 'OK');
+  }
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) {
+    const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+    let ok = false; try { ok = document.execCommand('copy'); } catch (x) {}
+    ta.remove(); return ok;
+  }
+}
+function parseGptReply(raw) {
+  let t = String(raw || '').replace(/\r/g, '').replace(/```[a-z]*\n?/gi, '').replace(/\*\*(.+?)\*\*/g, '$1').trim();
+  if (t.length < 15) return null;
+  let betreff = '';
+  const lines = t.split('\n');
+  const i = lines.findIndex(l => l.trim());
+  const m1 = lines[i].match(/^\s*(betreff|subject)\s*:\s*(.+)$/i);
+  if (m1) { betreff = m1[2].trim(); lines.splice(i, 1); }
+  else if (/^\s*(aw|re)\s*:/i.test(lines[i]) && lines[i].length < 120) { betreff = lines[i].trim(); lines.splice(i, 1); }
+  let text = lines.join('\n').replace(/^\s+/, '').replace(/\n{3,}/g, '\n\n').trim();
+  const sig = getSig().trim(), last = sig.split('\n').filter(Boolean).pop();
+  if (last && text.indexOf(last) < 0) text += '\n\n' + sig;
+  return { betreff: betreff.slice(0, 200), text: text.slice(0, 8000) };
+}
+function gptPrompt(m, wish) {
+  return [
+    'Bitte schreib mir eine Antwort auf die E-Mail unten.',
+    '',
+    'So soll die Antwort sein:',
+    '- In der Sprache der E-Mail. Sie oder du – so wie der Absender schreibt.',
+    '- Kurz, freundlich, fertig zum Abschicken, mit passender Anrede.',
+    '- Gib NUR die fertige E-Mail aus, ohne Erklärung davor oder danach. Erste Zeile genau so: „Betreff: AW: …“, dann eine Leerzeile, dann der Text.',
+    '- Unterschreibe genau so:',
+    getSig(),
+    '- Erfinde keine Fakten, Termine, Beträge oder Zusagen, die nicht in der E-Mail oder in meinem Wunsch stehen.',
+    '- Falls die E-Mail nach Betrug oder Phishing aussieht: schreib mir das stattdessen und keine Antwort.',
+    '',
+    'Mein Wunsch für die Antwort: ' + (wish || 'keiner – schlag mir die passendste Antwort vor'),
+    '',
+    'Die E-Mail (aus einem Screenshot abgeschrieben, kann kleine Lesefehler enthalten):',
+    '----- Anfang der E-Mail -----',
+    (m.text || '').slice(0, 8000),
+    '----- Ende der E-Mail -----'
+  ].join('\n');
+}
+function openMail(m) {
+  const s = openSheet(`<div class="sh"><h2>${esc(m.absender || 'E-Mail')}</h2><button class="iconbtn" id="eClose" aria-label="Schließen">${ICON.close}</button></div>
+    <div class="lbl" style="margin-top:4px">Worum geht's</div>
+    <div class="summary"${/Betrug/.test(m.worum) ? ' style="color:var(--red);font-weight:600"' : ''}>${esc(m.worum)}</div>
+    ${m.termin ? `<div class="chbar"><button class="pill dark" id="eCal">${ICON.check} ${m.termin.frist ? 'Frist' : '„' + esc(m.termin.title) + '“'} in den Kalender</button></div>` : ''}
+    ${m.antworten.length ? `<div class="lbl">Antwort aussuchen und kopieren</div>` + m.antworten.map((a, i) => `<div class="ans" data-i="${i}">
+        <div class="art">${esc(a.art)}</div>
+        <input value="${esc(a.betreff)}" aria-label="Betreff" data-f="betreff">
+        <textarea aria-label="Text" data-f="text">${esc(a.text)}</textarea>
+        <div class="copyrow"><a class="pill dark" data-mailto href="#">In Mail öffnen</a><button class="pill" data-c="all">Alles kopieren</button><button class="pill" data-c="betreff">Nur Betreff</button><button class="pill" data-c="text">Nur Text</button></div>
+      </div>`).join('') + `<div class="hint">„In Mail öffnen“ öffnet eine neue Mail mit Betreff und Text${m.email ? ' an ' + esc(m.email) : ' – die Empfänger-Adresse bitte noch eintragen'}. Vor dem Absenden kurz durchlesen.</div>`
+      : `<div class="warn">${/Betrug/.test(m.worum) ? '<b style="color:var(--red)">Nicht antworten.</b>' : 'Hier ist keine Antwort nötig.'}</div>`}
+    ${m.text ? `<div class="gpt">
+        <div class="lbl">Noch besser mit ChatGPT</div>
+        <div class="gstep"><b>1</b><div><input class="field" id="gWish" value="${esc(m.wish || '')}" placeholder="Dein Wunsch (freiwillig) – z. B. „zusagen, komme mit Frau“">${SR ? `<button class="pill" id="gMic" style="margin-top:8px">${ICON.mic} Wunsch einsprechen</button>` : ''}</div></div>
+        <div class="gstep"><b>2</b><div><a class="btn primary gptbtn" id="gGo" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT öffnen</a>
+          <div class="hint" id="gHint">Die Anweisung steht dann schon im Eingabefeld – nur noch auf Senden tippen. Falls das Feld leer ist: lange ins Feld tippen → <b>Einfügen</b>.</div></div></div>
+        <div class="gstep"><b>3</b><div><button class="btn gptbtn" id="gBack">Antwort von ChatGPT übernehmen</button>
+          <div class="hint">In ChatGPT unter der Antwort auf <b>Kopieren</b> tippen, zurück hierher, dann diesen Knopf.</div>
+          <textarea id="gPaste" class="hide" placeholder="Antwort von ChatGPT hier einfügen" style="margin-top:8px"></textarea></div></div>
+        <div class="hint">Die Mail geht dabei an ChatGPT (dein eigenes Konto). Keine Kosten.</div>
+      </div>` : ''}
+    ${m.text ? `<details style="margin-top:14px"><summary class="linkbtn" style="list-style:none">Erkannten Text der Mail anzeigen</summary><div class="fulltext" style="white-space:pre-wrap;margin-top:6px">${esc(m.text)}</div></details>` : ''}
+    <div class="actions"><button class="btn danger" id="eDel">Löschen</button><button class="btn primary" id="eOk">Fertig</button></div>`, () => done());
+  function done() {
+    s.querySelectorAll('.ans').forEach(box => { const a = m.antworten[+box.dataset.i]; a.betreff = box.querySelector('[data-f=betreff]').value; a.text = box.querySelector('[data-f=text]').value; });
+    saveMails(); closeSheet(); renderMail();
+  }
+  s.querySelector('#eClose').onclick = done; s.querySelector('#eOk').onclick = done;
+  s.querySelectorAll('.ans textarea').forEach(t => { const fit = () => { t.style.height = 'auto'; t.style.height = Math.max(140, t.scrollHeight) + 'px'; }; t.oninput = fit; requestAnimationFrame(fit); });
+  s.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+    const box = b.closest('.ans'), be = box.querySelector('[data-f=betreff]').value.trim(), tx = box.querySelector('[data-f=text]').value.trim();
+    const what = b.dataset.c, txt = what === 'all' ? (be ? be + '\n\n' : '') + tx : what === 'betreff' ? be : tx;
+    const ok = await copyText(txt);
+    const old = b.textContent; b.textContent = ok ? 'Kopiert ✓' : 'Ging nicht';
+    setTimeout(() => { b.textContent = old; }, 1800);
+  });
+  const gGo = s.querySelector('#gGo');
+  const gptUrl = () => { const q = encodeURIComponent(gptPrompt(m, (s.querySelector('#gWish') || {}).value || '')); return q.length < 7500 ? 'https://chatgpt.com/?q=' + q : 'https://chatgpt.com/'; };
+  if (gGo) {
+    const gw = s.querySelector('#gWish');
+    gGo.href = gptUrl(); gw.oninput = () => { gGo.href = gptUrl(); m.wish = gw.value.trim(); };
+    gGo.onclick = () => {
+      m.wish = gw.value.trim(); saveMails(); gGo.href = gptUrl();
+      const prompt = gptPrompt(m, m.wish);
+      let ok = false;
+      try { navigator.clipboard.writeText(prompt).then(() => { ok = true; }, () => {}); } catch (e) {}
+      setTimeout(() => { if (!ok) copyText(prompt); }, 0);
+      s.querySelector('#gHint').innerHTML = '<b>ChatGPT ist offen.</b> Auf Senden tippen. Ist das Feld leer: lange tippen → <b>Einfügen</b> (die Anweisung ist kopiert).';
+    };
+    const gm = s.querySelector('#gMic');
+    if (gm) { let r = null; gm.onclick = async () => {
+      if (r) { const out = await r.stop(); r = null; gm.innerHTML = ICON.mic + ' Wunsch einsprechen'; gm.classList.remove('dark'); if (out.text) { gw.value = (gw.value ? gw.value.trim() + ' ' : '') + out.text; gw.oninput(); } return; }
+      r = new Recorder(); gm.innerHTML = '<span class="dot"></span> Fertig'; gm.classList.add('dark');
+      try { await r.start(false, () => {}); } catch (e) { r = null; gm.innerHTML = ICON.mic + ' Wunsch einsprechen'; gm.classList.remove('dark'); toast('Spracherkennung nicht verfügbar'); }
+    }; }
+    const take = raw => {
+      const r = parseGptReply(raw); if (!r) return toast('Da war keine Antwort zu finden');
+      m.antworten = m.antworten.filter(x => x.art !== 'ChatGPT'); m.antworten.unshift({ art: 'ChatGPT', betreff: r.betreff || (m.antworten[0] && m.antworten[0].betreff) || 'AW: ' + (m.betreff || 'Ihre Nachricht'), text: r.text });
+      saveMails(); closeSheet(); setTimeout(() => openMail(m), 280); toast('ChatGPT-Antwort übernommen');
+    };
+    s.querySelector('#gBack').onclick = async () => {
+      let t = '';
+      try { t = await navigator.clipboard.readText(); } catch (e) {}
+      if (t && t.trim().length > 20 && t.indexOf('Bitte schreib mir eine Antwort') < 0) return take(t);
+      const ta = s.querySelector('#gPaste'); ta.classList.remove('hide'); ta.focus();
+      ta.oninput = () => { if (ta.value.trim().length > 20) take(ta.value); };
+      toast(t && t.indexOf('Bitte schreib mir') >= 0 ? 'Erst in ChatGPT die Antwort kopieren' : 'Antwort hier einfügen: lange tippen → Einfügen');
+    };
+  }
+  s.querySelectorAll('[data-mailto]').forEach(a => {
+    const box = a.closest('.ans');
+    const upd = () => { const be = box.querySelector('[data-f=betreff]').value.trim(), tx = box.querySelector('[data-f=text]').value.trim(); a.href = 'mailto:' + encodeURIComponent(m.email || '').replace(/%40/g, '@') + '?subject=' + encodeURIComponent(be) + '&body=' + encodeURIComponent(tx); };
+    upd(); box.querySelectorAll('[data-f]').forEach(f => f.addEventListener('input', upd));
+  });
+  const cal = s.querySelector('#eCal');
+  if (cal) cal.onclick = () => {
+    const t = m.termin;
+    const it = { id: uid(), type: 'termin', title: t.title, detail: m.absender ? 'E-Mail von ' + m.absender : '', text: m.worum, date: t.date, time: t.time, reminders: P.defaultReminders(t.date, t.time), fired: [], notified: [], done: false, deleted: false, createdAt: Date.now(), hasAudio: false, attachments: [] };
+    items.push(it); save(); cal.disabled = true; cal.textContent = 'Im Kalender gespeichert'; toast('Im Kalender: ' + dayLabel(t.date).split(' · ')[0]);
+  };
+  s.querySelector('#eDel').onclick = async () => {
+    if (!(await ask('Diese E-Mail aus der Liste löschen?', 'Löschen', true))) return;
+    mails = mails.filter(x => x !== m); saveMails(); closeSheet(); renderMail();
+  };
+}
+
+/* ================= PDF: ausfüllen, ankreuzen, unterschreiben (alles auf dem iPhone) ================= */
+const DKEY = 'marcoorga.docs.v1', SIGIMG = 'marcoorga.sigimg';
+let docs = [];
+try { docs = JSON.parse(localStorage.getItem(DKEY) || '[]'); if (!Array.isArray(docs)) docs = []; } catch (e) { docs = []; }
+function saveDocs() { try { localStorage.setItem(DKEY, JSON.stringify(docs)); } catch (e) { toast('Speichern fehlgeschlagen – Speicher voll?'); } }
+let pdfjsP = null;
+function loadPdfJs() {
+  if (!pdfjsP) pdfjsP = import(new URL('pdf/pdf.min.mjs', location.href).href).then(m => { m.GlobalWorkerOptions.workerSrc = new URL('pdf/pdf.worker.min.mjs', location.href).href; return m; })
+    .catch(e => { pdfjsP = null; throw new Error('PDF-Anzeige konnte nicht geladen werden. Bitte einmal mit Internet öffnen.'); });
+  return pdfjsP;
+}
+function loadPdfLib() { return window.PDFLib ? Promise.resolve(window.PDFLib) : loadScript2('pdf/pdf-lib.min.js').then(() => window.PDFLib); }
+function loadScript2(src) {
+  return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('PDF-Werkzeug konnte nicht geladen werden. Bitte einmal mit Internet öffnen.')); document.head.appendChild(el); });
+}
+const safeName = n => (String(n || 'Dokument').replace(/\.pdf$/i, '').replace(/[\\/:*?"<>|]+/g, ' ').trim().slice(0, 60) || 'Dokument');
+
+function renderPdfTab() {
+  $('#list').innerHTML = `<div class="mailnew">
+      <h3>PDF ausfüllen & unterschreiben</h3>
+      <p>Formular öffnen, an jede freie Stelle schreiben, Kreuze und Haken setzen, unterschreiben – und direkt weiterschicken. Ohne Ausdrucken.</p>
+      <button class="pick" id="pOpen">${ICON_DOC} PDF öffnen</button>
+      <button class="pick" id="pScan" style="margin-top:10px">${ICON_IMG} Fotos zu einem PDF machen</button>
+      <div class="hint">PDF aus einer E-Mail: In der Mail lange auf den Anhang tippen → „In Dateien sichern“. Dann hier „PDF öffnen“.</div>
+    </div>
+    ${docs.length ? `<div class="group">Deine Dokumente</div><ul>${docs.slice().sort((a, b) => b.updatedAt - a.updatedAt).map(d => `<li class="row" data-doc="${esc(d.id)}"><div class="body"><div class="t">${esc(d.name)}</div><div class="meta">${esc(new Date(d.updatedAt).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${d.done ? ' · fertig ausgefüllt' : ''}${d.pages ? ' · ' + d.pages + (d.pages === 1 ? ' Seite' : ' Seiten') : ''}</div></div><button class="iconbtn" data-deldoc="${esc(d.id)}" aria-label="Löschen" style="color:var(--mut)">${ICON.trash}</button></li>`).join('')}</ul>` : ''}`;
+  const L = $('#list');
+  L.querySelector('#pOpen').onclick = () => $('#pdfFile').click();
+  L.querySelector('#pScan').onclick = () => $('#scanFile').click();
+  L.querySelectorAll('[data-doc] .body').forEach(r => r.onclick = () => { const d = docs.find(x => x.id === r.parentElement.dataset.doc); if (d) openEditor(d); });
+  L.querySelectorAll('[data-deldoc]').forEach(b => b.onclick = async () => {
+    const d = docs.find(x => x.id === b.dataset.deldoc); if (!d) return;
+    if (!(await ask('„' + d.name + '“ löschen? Das kann nicht rückgängig gemacht werden.', 'Löschen', true))) return;
+    docs = docs.filter(x => x !== d); saveDocs(); audioOp('del', 'doc-' + d.id); audioOp('del', 'docout-' + d.id); renderPdfTab();
+  });
+}
+$('#pdfFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 40 * 1024 * 1024) return ask('Diese Datei ist zu groß (über 40 MB).', 'OK');
+  const buf = await f.arrayBuffer();
+  if (new TextDecoder().decode(new Uint8Array(buf.slice(0, 1024))).indexOf('%PDF') < 0) return ask('Das ist keine PDF-Datei.', 'OK');
+  const d = { id: uid(), name: safeName(f.name), createdAt: Date.now(), updatedAt: Date.now(), els: [], fields: {}, done: false };
+  await audioOp('put', 'doc-' + d.id, new Blob([buf], { type: 'application/pdf' }));
+  docs.push(d); saveDocs(); renderPdfTab(); openEditor(d);
+});
+$('#scanFile').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []).slice(0, 30); e.target.value = ''; if (!files.length) return;
+  toast('PDF wird erstellt …');
+  try {
+    const { PDFDocument } = await loadPdfLib();
+    const doc = await PDFDocument.create();
+    for (const f of files) {
+      const blob = await shrinkPhoto2(f, 2000);
+      const img = await doc.embedJpg(await blob.arrayBuffer());
+      const A4 = [595.28, 841.89], landscape = img.width > img.height * 1.15;
+      const pw = landscape ? A4[1] : A4[0], ph = landscape ? A4[0] : A4[1], m = 18;
+      const k = Math.min((pw - 2 * m) / img.width, (ph - 2 * m) / img.height);
+      const page = doc.addPage([pw, ph]);
+      page.drawImage(img, { x: (pw - img.width * k) / 2, y: (ph - img.height * k) / 2, width: img.width * k, height: img.height * k });
+    }
+    const bytes = await doc.save();
+    const d = { id: uid(), name: 'Scan ' + new Date().toLocaleDateString('de-DE') + ' ' + new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), createdAt: Date.now(), updatedAt: Date.now(), els: [], fields: {}, done: false, pages: files.length };
+    await audioOp('put', 'doc-' + d.id, new Blob([bytes], { type: 'application/pdf' }));
+    docs.push(d); saveDocs(); renderPdfTab(); openEditor(d);
+  } catch (x) { ask(x.message || 'Das PDF konnte nicht erstellt werden.', 'OK'); }
+});
+async function shrinkPhoto2(file, max) {
+  let src;
+  try { src = await createImageBitmap(file); } catch (e) {
+    src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('Foto kann nicht gelesen werden')); im.src = URL.createObjectURL(file); });
+  }
+  const k = Math.min(1, max / Math.max(src.width, src.height));
+  const c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+  return await new Promise(res => c.toBlob(b => res(b), 'image/jpeg', 0.85));
+}
+
+/* ---------- Unterschrift zeichnen ---------- */
+function getSigImg() { try { return localStorage.getItem(SIGIMG) || ''; } catch (e) { return ''; } }
+function drawSignature() {
+  return new Promise(res => {
+    const v = document.createElement('div'); v.className = 'sigpad';
+    v.innerHTML = `<div class="sigtop"><button class="btn" id="sgNo">Abbrechen</button><button class="btn" id="sgClr">Löschen</button><button class="btn primary" id="sgOk">Übernehmen</button></div>
+      <div class="sighint">Mit dem Finger unterschreiben. Tipp: Handy quer halten.</div><canvas id="sgC"></canvas><div class="sigline"></div>`;
+    document.body.appendChild(v);
+    const c = v.querySelector('#sgC'), g = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+    const fit = () => { const r = c.getBoundingClientRect(); c.width = r.width * dpr; c.height = r.height * dpr; g.scale(dpr, dpr); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#0b1d51'; g.lineWidth = 2.6; };
+    fit();
+    let drawing = false, last = null, any = false;
+    const pos = e => { const r = c.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    c.addEventListener('pointerdown', e => { drawing = true; last = pos(e); c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', e => {
+      if (!drawing) return; const p = pos(e);
+      g.beginPath(); g.moveTo(last.x, last.y); const mx = (last.x + p.x) / 2, my = (last.y + p.y) / 2; g.quadraticCurveTo(last.x, last.y, mx, my); g.lineTo(p.x, p.y); g.stroke();
+      last = p; any = true;
+    });
+    const up = () => { drawing = false; };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    const close = val => { v.remove(); res(val); };
+    v.querySelector('#sgNo').onclick = () => close(null);
+    v.querySelector('#sgClr').onclick = () => { g.clearRect(0, 0, c.width, c.height); any = false; };
+    v.querySelector('#sgOk').onclick = () => {
+      if (!any) return toast('Bitte zuerst unterschreiben');
+      // auf die gezeichnete Fläche zuschneiden
+      const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+      for (let y = 0; y < c.height; y += 2) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+      const pad = 6 * dpr; x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad); x1 = Math.min(c.width, x1 + pad); y1 = Math.min(c.height, y1 + pad);
+      const o = document.createElement('canvas'); o.width = x1 - x0; o.height = y1 - y0; o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+      const url = o.toDataURL('image/png');
+      try { localStorage.setItem(SIGIMG, url); } catch (e) {}
+      close(url);
+    };
+  });
+}
+
+/* ---------- Editor ---------- */
+async function openEditor(d) {
+  const blob = await audioOp('get', 'doc-' + d.id);
+  if (!blob) return ask('Die Datei wurde auf diesem iPhone nicht gefunden.', 'OK');
+  const ed = document.createElement('div'); ed.className = 'pdfed';
+  ed.innerHTML = `<div class="edtop"><button class="edb" id="edClose">Schließen</button><div class="edname">${esc(d.name)}</div><button class="edb strong" id="edDone">Fertig</button></div>
+    <div class="edscroll" id="edScroll"><div class="busy"><span class="spin"></span>PDF wird geladen …</div></div>
+    <div class="edsel hide" id="edSel"></div>
+    <div class="edtools" id="edTools">
+      <button data-t="text"><span class="ti">Aa</span>Text</button>
+      <button data-t="x"><span class="ti">✕</span>Kreuz</button>
+      <button data-t="check"><span class="ti">✓</span>Haken</button>
+      <button data-t="sig"><span class="ti">✍︎</span>Unterschrift</button>
+      <button data-z="1"><span class="ti">＋</span>Größer</button>
+    </div>
+    <div class="edhint" id="edHint">Werkzeug wählen, dann auf die Stelle im Dokument tippen.</div>`;
+  document.body.appendChild(ed); document.body.style.overflow = 'hidden';
+  let tool = null, sel = null, zoom = 1, pdf = null, pages = [], dirty = false;
+  const scroll = ed.querySelector('#edScroll'), hint = ed.querySelector('#edHint'), selBar = ed.querySelector('#edSel');
+  const setTool = t => {
+    tool = tool === t ? null : t;
+    ed.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === tool));
+    hint.textContent = tool ? ({ text: 'Jetzt auf die Stelle tippen, wo der Text hin soll.', x: 'Jetzt auf das Kästchen tippen.', check: 'Jetzt auf das Kästchen tippen.', sig: 'Jetzt auf die Unterschriften-Linie tippen.' })[tool] : 'Werkzeug wählen, dann auf die Stelle im Dokument tippen.';
+    selectEl(null);
+  };
+  ed.querySelectorAll('[data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
+  ed.querySelector('[data-z]').onclick = () => { zoom = zoom >= 2 ? 1 : zoom + 0.5; ed.querySelector('[data-z]').innerHTML = `<span class="ti">${zoom >= 2 ? '－' : '＋'}</span>${zoom >= 2 ? 'Kleiner' : 'Größer'}`; layout(); };
+
+  let buf;
+  try {
+    buf = await blob.arrayBuffer();
+    const pdfjs = await loadPdfJs();
+    pdf = await pdfjs.getDocument({ data: buf.slice(0), isEvalSupported: false, enableXfa: false }).promise;
+  } catch (e) {
+    scroll.innerHTML = `<div class="empty">Dieses PDF lässt sich nicht öffnen.<br>${esc(e && e.message && /Password/i.test(e.name || '') ? 'Es ist mit einem Passwort geschützt.' : (e.message || ''))}</div>`;
+    ed.querySelector('#edClose').onclick = () => { ed.remove(); document.body.style.overflow = ''; };
+    ed.querySelector('#edDone').classList.add('hide');
+    return;
+  }
+  const n = Math.min(pdf.numPages, 40);
+  if (d.pages !== pdf.numPages) { d.pages = pdf.numPages; saveDocs(); }
+  scroll.innerHTML = '';
+  for (let i = 1; i <= n; i++) {
+    const page = await pdf.getPage(i);
+    const vp = page.getViewport({ scale: 1 });
+    const wrap = document.createElement('div'); wrap.className = 'pg'; wrap.dataset.i = i - 1;
+    wrap.innerHTML = `<canvas></canvas><div class="ov"></div>`;
+    scroll.appendChild(wrap);
+    let anns = [];
+    try { anns = (await page.getAnnotations()).filter(a => a.subtype === 'Widget' && a.fieldName && (a.fieldType === 'Tx' || (a.fieldType === 'Btn' && a.checkBox))); } catch (e) {}
+    pages.push({ page, w: vp.width, h: vp.height, rot: page.rotate || 0, wrap, anns });
+  }
+  if (pdf.numPages > 40) toast('Nur die ersten 40 Seiten werden angezeigt');
+  if (pages.some(p => p.rot)) toast('Hinweis: gedrehte Seiten – Positionen bitte prüfen');
+
+  async function layout() {
+    const W = Math.min(scroll.clientWidth - 16, 900) * zoom, dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    for (const p of pages) {
+      const s = W / p.w; p.s = s;
+      const c = p.wrap.querySelector('canvas');
+      p.wrap.style.width = W + 'px'; p.wrap.style.height = p.h * s + 'px';
+      const vp = p.page.getViewport({ scale: s * dpr });
+      c.width = vp.width; c.height = vp.height; c.style.width = W + 'px'; c.style.height = p.h * s + 'px';
+      if (p.task) try { p.task.cancel(); } catch (e) {}
+      p.task = p.page.render({ canvasContext: c.getContext('2d'), viewport: vp });
+      p.task.promise.catch(() => {});
+      paintOverlay(p);
+    }
+  }
+  function elHTML(el, s) {
+    if (el.kind === 'text') return `<div class="el eltext" style="font-size:${el.size * s}px">${esc(el.text).replace(/\n/g, '<br>')}</div>`;
+    if (el.kind === 'x') return `<svg class="el" viewBox="0 0 10 10" style="width:${el.size * s}px;height:${el.size * s}px"><path d="M1.2 1.2L8.8 8.8M8.8 1.2L1.2 8.8" stroke="#0b1d51" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+    if (el.kind === 'check') return `<svg class="el" viewBox="0 0 10 10" style="width:${el.size * s}px;height:${el.size * s}px"><path d="M1 5.5L4 8.5L9 1.5" fill="none" stroke="#0b1d51" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    if (el.kind === 'sig') return `<img class="el" alt="Unterschrift" src="${el.img}" style="width:${el.w * s}px;height:${el.h * s}px">`;
+    return '';
+  }
+  function paintOverlay(p) {
+    const ov = p.wrap.querySelector('.ov'), s = p.s, idx = +p.wrap.dataset.i;
+    ov.innerHTML = p.anns.map(a => {
+      const [x1, y1, x2, y2] = a.rect, L = Math.min(x1, x2) * s, T = (p.h - Math.max(y1, y2)) * s, w = Math.abs(x2 - x1) * s, h = Math.abs(y2 - y1) * s;
+      const v = d.fields[a.fieldName];
+      if (a.fieldType === 'Tx') return `<input class="ff" data-f="${esc(a.fieldName)}" value="${esc(v != null ? v : (a.fieldValue || ''))}" style="left:${L}px;top:${T}px;width:${w}px;height:${h}px;font-size:${Math.max(10, Math.min(h * 0.7, 16 * zoom))}px" ${a.multiLine ? '' : ''}>`;
+      const on = v != null ? !!v : (a.fieldValue && a.fieldValue !== 'Off');
+      return `<button class="ff fcb${on ? ' on' : ''}" data-cb="${esc(a.fieldName)}" style="left:${L}px;top:${T}px;width:${w}px;height:${h}px;font-size:${Math.max(8, Math.min(w, h) * 0.9)}px">${on ? '✓' : ''}</button>`;
+    }).join('') + d.els.filter(el => el.page === idx).map(el => `<div class="elw${sel === el.id ? ' sel' : ''}" data-el="${esc(el.id)}" style="left:${el.x * s}px;top:${el.y * s}px">${elHTML(el, s)}</div>`).join('');
+    ov.querySelectorAll('input.ff').forEach(inp => inp.oninput = () => { d.fields[inp.dataset.f] = inp.value; dirty = true; });
+    ov.querySelectorAll('[data-cb]').forEach(b => b.onclick = ev => { ev.stopPropagation(); const k = b.dataset.cb; const now = !b.classList.contains('on'); d.fields[k] = now; dirty = true; b.classList.toggle('on', now); b.textContent = now ? '✓' : ''; });
+    ov.querySelectorAll('[data-el]').forEach(w => bindDrag(w, p));
+  }
+  function bindDrag(w, p) {
+    const el = d.els.find(x => x.id === w.dataset.el); if (!el) return;
+    let start = null, moved = false;
+    w.addEventListener('pointerdown', e => { if (tool) return; e.stopPropagation(); start = { x: e.clientX, y: e.clientY, ex: el.x, ey: el.y }; moved = false; w.setPointerCapture(e.pointerId); });
+    w.addEventListener('pointermove', e => {
+      if (!start) return; const dx = (e.clientX - start.x) / p.s, dy = (e.clientY - start.y) / p.s;
+      if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+      el.x = Math.max(0, Math.min(p.w - 5, start.ex + dx)); el.y = Math.max(0, Math.min(p.h - 5, start.ey + dy));
+      w.style.left = el.x * p.s + 'px'; w.style.top = el.y * p.s + 'px';
+    });
+    const end = async e => {
+      if (!start) return; start = null;
+      if (!moved) return selectEl(el.id);
+      dirty = true;
+      if (el.kind === 'x' || el.kind === 'check') {
+        const box = await snapBox(p, el.x + el.size / 2, el.y + el.size / 2);
+        if (box) { el.size = Math.max(5, box.side * 0.82); el.x = box.cx - el.size / 2; el.y = box.cy - el.size / 2; repaintPage(el.page); }
+      }
+    };
+    w.addEventListener('pointerup', end); w.addEventListener('pointercancel', () => { start = null; });
+    w.addEventListener('click', e => e.stopPropagation());
+  }
+  function repaintPage(idx) { const p = pages[idx]; if (p) paintOverlay(p); }
+  function selectEl(id) {
+    const prev = sel; sel = id;
+    if (prev) { const e0 = d.els.find(x => x.id === prev); if (e0) repaintPage(e0.page); }
+    const el = d.els.find(x => x.id === id);
+    if (!el) { selBar.classList.add('hide'); return; }
+    repaintPage(el.page);
+    selBar.classList.remove('hide');
+    selBar.innerHTML = `${el.kind === 'text' ? '<button data-a="edit">Ändern</button>' : ''}${el.kind === 'sig' ? '<button data-a="redo">Neu zeichnen</button>' : ''}<button data-a="minus">Kleiner</button><button data-a="plus">Größer</button><button data-a="del" class="red">Entfernen</button><button data-a="ok">OK</button>`;
+    selBar.querySelectorAll('button').forEach(b => b.onclick = async () => {
+      const a = b.dataset.a;
+      if (a === 'ok') return selectEl(null);
+      if (a === 'del') { d.els = d.els.filter(x => x !== el); dirty = true; selectEl(null); repaintPage(el.page); return; }
+      if (a === 'plus' || a === 'minus') {
+        const f = a === 'plus' ? 1.15 : 1 / 1.15;
+        if (el.kind === 'sig') { el.w *= f; el.h *= f; } else el.size = Math.max(5, Math.min(60, el.size * f));
+        dirty = true; repaintPage(el.page); return;
+      }
+      if (a === 'edit') { const t = await askText('Text ändern', el.text); if (t != null) { if (t.trim()) el.text = t; else d.els = d.els.filter(x => x !== el); dirty = true; selectEl(null); repaintPage(el.page); } return; }
+      if (a === 'redo') { const img = await drawSignature(); if (img) { const r = await imgRatio(img); el.img = img; el.h = el.w / r; dirty = true; repaintPage(el.page); } }
+    });
+  }
+  scroll.addEventListener('click', async e => {
+    const wrap = e.target.closest('.pg'); if (!wrap) return;
+    if (e.target.closest('.ff')) return;
+    if (!tool) { if (sel) selectEl(null); return; }
+    const p = pages[+wrap.dataset.i], r = wrap.getBoundingClientRect();
+    const px = (e.clientX - r.left) / p.s, py = (e.clientY - r.top) / p.s;
+    const t = tool; setTool(null);
+    if (t === 'x' || t === 'check') {
+      const box = await snapBox(p, px, py);
+      const size = box ? Math.max(5, box.side * 0.82) : 11, cx = box ? box.cx : px, cy = box ? box.cy : py;
+      d.els.push({ id: uid(), page: +wrap.dataset.i, kind: t, size, x: cx - size / 2, y: cy - size / 2 });
+      if (!box) toast('Kein Kästchen erkannt – Zeichen bei Bedarf verschieben');
+    } else if (t === 'text') {
+      const txt = await askText('Text eingeben', '');
+      if (!txt || !txt.trim()) return;
+      const size = 11, line = await snapLine(p, px, py);
+      const base = line != null ? line - 2.5 : py;
+      d.els.push({ id: uid(), page: +wrap.dataset.i, kind: 'text', text: txt, size, x: px, y: base - size * 0.95 });
+    } else if (t === 'sig') {
+      let img = getSigImg();
+      if (!img) img = await drawSignature();
+      if (!img) return;
+      const ratio = await imgRatio(img), w = Math.min(160, p.w * 0.35), h = w / ratio;
+      d.els.push({ id: uid(), page: +wrap.dataset.i, kind: 'sig', img, w, h, x: px - w * 0.1, y: py - h * 0.85 });
+      if (!localStorage.getItem('marcoorga.sigtip')) { try { localStorage.setItem('marcoorga.sigtip', '1'); } catch (x) {} toast('Unterschrift antippen zum Verschieben, Ändern oder neu Zeichnen'); }
+    }
+    dirty = true; repaintPage(+wrap.dataset.i);
+  });
+  // Kästchen in der Nähe des Fingers finden (funktioniert auch bei Scans): dunklen Rahmen suchen und Mitte bestimmen
+  async function snapBox(p, px, py) {
+    try { if (p.task) await p.task.promise; } catch (e) {}
+    const c = p.wrap.querySelector('canvas'), k = c.width / p.w, R = 16;
+    const x0 = Math.max(0, Math.round((px - R) * k)), y0 = Math.max(0, Math.round((py - R) * k));
+    const w = Math.min(c.width - x0, Math.round(2 * R * k)), h = Math.min(c.height - y0, Math.round(2 * R * k));
+    if (w < 4 || h < 4) return null;
+    const img = c.getContext('2d', { willReadFrequently: true }).getImageData(x0, y0, w, h).data;
+    const dark = new Uint8Array(w * h);
+    for (let i = 0; i < w * h; i++) { const r = img[i * 4], g = img[i * 4 + 1], b = img[i * 4 + 2], a = img[i * 4 + 3]; dark[i] = a > 100 && (0.299 * r + 0.587 * g + 0.114 * b) < 150 ? 1 : 0; }
+    const tx = Math.round(px * k) - x0, ty = Math.round(py * k) - y0;
+    // Kandidaten: alle dunklen Bereiche, nach Abstand zum Finger sortiert
+    const seen = new Uint8Array(w * h), comps = [];
+    for (let i = 0; i < w * h; i++) {
+      if (!dark[i] || seen[i]) continue;
+      const st = [i]; seen[i] = 1; let n = 0, minx = w, miny = h, maxx = 0, maxy = 0;
+      while (st.length) {
+        const j = st.pop(), x = j % w, y = (j / w) | 0; n++;
+        if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+          const q = yy * w + xx; if (dark[q] && !seen[q]) { seen[q] = 1; st.push(q); }
+        }
+        if (n > 40000) break;
+      }
+      comps.push({ n, minx, miny, maxx, maxy });
+    }
+    let best = null;
+    for (const b of comps) {
+      const bw = (b.maxx - b.minx + 1) / k, bh = (b.maxy - b.miny + 1) / k;
+      if (bw < 4 || bh < 4 || bw > 28 || bh > 28) continue;               // Kästchen-Größe
+      if (bw / bh < 0.7 || bw / bh > 1.43) continue;                      // ungefähr quadratisch
+      if (b.n / ((b.maxx - b.minx + 1) * (b.maxy - b.miny + 1)) > 0.6) continue; // Rahmen, nicht gefüllt (kein Buchstabe)
+      if (b.minx === 0 || b.miny === 0 || b.maxx === w - 1 || b.maxy === h - 1) continue; // ragt aus dem Suchbereich: z. B. Linie
+      // innen muss es überwiegend hell sein
+      const ix0 = b.minx + Math.ceil((b.maxx - b.minx) * 0.25), ix1 = b.maxx - Math.ceil((b.maxx - b.minx) * 0.25), iy0 = b.miny + Math.ceil((b.maxy - b.miny) * 0.25), iy1 = b.maxy - Math.ceil((b.maxy - b.miny) * 0.25);
+      let inner = 0, tot = 0; for (let y = iy0; y <= iy1; y++) for (let x = ix0; x <= ix1; x++) { tot++; inner += dark[y * w + x]; }
+      if (tot && inner / tot > 0.25) continue;
+      // geschlossener Rahmen: alle vier Seiten müssen durchgehend dunkel sein (Buchstaben wie „n“ oder „o“ fallen raus)
+      const bwp = b.maxx - b.minx + 1, bhp = b.maxy - b.miny + 1, tb = Math.max(1, Math.round(Math.min(bwp, bhp) * 0.14));
+      const cov = (xa, xb, ya, yb, horiz) => { let hit = 0, all = 0;
+        if (horiz) { for (let x = xa; x <= xb; x++) { all++; for (let y = ya; y <= yb; y++) if (dark[y * w + x]) { hit++; break; } } }
+        else { for (let y = ya; y <= yb; y++) { all++; for (let x = xa; x <= xb; x++) if (dark[y * w + x]) { hit++; break; } } }
+        return all ? hit / all : 0; };
+      if (cov(b.minx, b.maxx, b.miny, b.miny + tb, true) < 0.8 || cov(b.minx, b.maxx, b.maxy - tb, b.maxy, true) < 0.8 ||
+          cov(b.minx, b.minx + tb, b.miny, b.maxy, false) < 0.8 || cov(b.maxx - tb, b.maxx, b.miny, b.maxy, false) < 0.8) continue;
+      const cx = (b.minx + b.maxx) / 2, cy = (b.miny + b.maxy) / 2, dist = Math.hypot(cx - tx, cy - ty) / k;
+      if (dist > 14) continue;
+      if (!best || dist < best.dist) best = { dist, cx: (x0 + cx) / k, cy: (y0 + cy) / k, side: Math.min(bw, bh) };
+    }
+    return best;
+  }
+  // Schreiblinie unter dem Finger finden: lange waagerechte dunkle Linie
+  async function snapLine(p, px, py) {
+    try { if (p.task) await p.task.promise; } catch (e) {}
+    const c = p.wrap.querySelector('canvas'), k = c.width / p.w;
+    const x0 = Math.max(0, Math.round((px - 30) * k)), y0 = Math.max(0, Math.round((py - 6) * k));
+    const w = Math.min(c.width - x0, Math.round(60 * k)), h = Math.min(c.height - y0, Math.round(20 * k));
+    if (w < 10 || h < 2) return null;
+    const img = c.getContext('2d', { willReadFrequently: true }).getImageData(x0, y0, w, h).data;
+    for (let y = 0; y < h; y++) {
+      let run = 0, best = 0;
+      for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; const d = img[i + 3] > 100 && (0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2]) < 160; run = d ? run + 1 : 0; if (run > best) best = run; }
+      if (best >= 35 * k) return (y0 + y) / k; // Oberkante der Linie in Punkten
+    }
+    return null;
+  }
+  function imgRatio(src) { return new Promise(res => { const im = new Image(); im.onload = () => res(im.width / Math.max(1, im.height)); im.onerror = () => res(3); im.src = src; }); }
+  function persist() { d.updatedAt = Date.now(); saveDocs(); }
+  const close = async () => {
+    if (dirty) persist();
+    ed.remove(); document.body.style.overflow = ''; if (tab === 'pdf') renderPdfTab();
+  };
+  ed.querySelector('#edClose').onclick = close;
+  ed.querySelector('#edDone').onclick = async () => {
+    selectEl(null); persist();
+    const btn = ed.querySelector('#edDone'); btn.textContent = '…'; btn.disabled = true;
+    try {
+      const bytes = await buildPdf(buf, d, pages);
+      const name = d.name + (/(ausgefüllt|unterschrieben)$/i.test(d.name) ? '' : ' (ausgefüllt)') + '.pdf';
+      const out = new Blob([bytes], { type: 'application/pdf' });
+      await audioOp('put', 'docout-' + d.id, out);
+      d.done = true; persist();
+      shareSheet(out, name);
+    } catch (e) { ask('Das PDF konnte nicht gespeichert werden: ' + (e.message || e), 'OK'); }
+    btn.textContent = 'Fertig'; btn.disabled = false;
+  };
+  layout();
+  window.addEventListener('resize', () => { if (ed.isConnected) layout(); });
+  // Löschen über langes Tippen auf den Namen vermeiden – eigener Knopf im Teilen-Dialog
+  ed._doc = d;
+}
+async function buildPdf(buf, d, pages) {
+  const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
+  const doc = await PDFDocument.load(buf, { ignoreEncryption: true, updateMetadata: false });
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const cs = new Set(font.getCharacterSet());
+  const clean = t => Array.from(String(t)).map(ch => ch === '\n' || cs.has(ch.codePointAt(0)) ? ch : (ch === '’' ? "'" : '?')).join('');
+  // Formularfelder
+  const names = Object.keys(d.fields || {});
+  if (names.length) {
+    try {
+      const form = doc.getForm();
+      for (const k of names) {
+        const v = d.fields[k];
+        try {
+          const f = form.getField(k);
+          if (f.constructor.name === 'PDFTextField' || typeof f.setText === 'function') f.setText(clean(v || ''));
+          else if (typeof f.check === 'function') { if (v) f.check(); else f.uncheck(); }
+        } catch (e) { /* Feld nicht gefunden */ }
+      }
+      try { form.updateFieldAppearances(font); } catch (e) {}
+      try { form.flatten(); } catch (e) {}
+    } catch (e) {}
+  }
+  const ink = rgb(0.043, 0.114, 0.318);
+  const docPages = doc.getPages();
+  for (const el of d.els) {
+    const pg = docPages[el.page]; if (!pg) continue;
+    const H = pg.getHeight(), box = pg.getMediaBox ? pg.getMediaBox() : { x: 0, y: 0 };
+    const ox = box.x || 0, oy = box.y || 0;
+    if (el.kind === 'text') {
+      clean(el.text).split('\n').forEach((line, i) => pg.drawText(line, { x: ox + el.x, y: oy + H - (el.y + el.size * 0.95 + i * el.size * 1.2), size: el.size, font, color: ink }));
+    } else if (el.kind === 'x' || el.kind === 'check') {
+      const s = el.size, X = v => ox + el.x + v * s / 10, Y = v => oy + H - (el.y + v * s / 10), th = Math.max(0.8, s * 0.13);
+      if (el.kind === 'x') { pg.drawLine({ start: { x: X(1.2), y: Y(1.2) }, end: { x: X(8.8), y: Y(8.8) }, thickness: th, color: ink }); pg.drawLine({ start: { x: X(8.8), y: Y(1.2) }, end: { x: X(1.2), y: Y(8.8) }, thickness: th, color: ink }); }
+      else { pg.drawLine({ start: { x: X(1), y: Y(5.5) }, end: { x: X(4), y: Y(8.5) }, thickness: th, color: ink }); pg.drawLine({ start: { x: X(4), y: Y(8.5) }, end: { x: X(9), y: Y(1.5) }, thickness: th, color: ink }); }
+    } else if (el.kind === 'sig') {
+      const png = await doc.embedPng(el.img);
+      pg.drawImage(png, { x: ox + el.x, y: oy + H - el.y - el.h, width: el.w, height: el.h });
+    }
+  }
+  return await doc.save({ useObjectStreams: false });
+}
+function shareSheet(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const v = document.createElement('div'); v.className = 'sharebox';
+  v.innerHTML = `<div class="dscrim"></div><div class="dlg"><p><b>Fertig!</b><br>${esc(name)}</p>
+    <button class="btn primary" id="shShare" style="width:100%">Teilen / per Mail senden</button>
+    <a class="btn" id="shOpen" href="${url}" target="_blank" rel="noopener" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;text-decoration:none">Ansehen</a>
+    <button class="btn" id="shClose" style="width:100%;margin-top:8px">Schließen</button>
+    <div class="hint" style="text-align:left">„Teilen“ öffnet das iPhone-Menü: Mail, WhatsApp oder „In Dateien sichern“.</div></div>`;
+  document.body.appendChild(v);
+  const close = () => { v.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  v.querySelector('#shClose').onclick = close; v.querySelector('.dscrim').onclick = close;
+  v.querySelector('#shShare').onclick = async () => {
+    const f = new File([blob], name, { type: 'application/pdf' });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  };
+}
+
+/* ================= Sperre: Face ID (Passkey) + PIN als Ersatz ================= */
+const LKEY = 'marcoorga.lock';
+const LOCK_AFTER = 60 * 1000; // nach 1 Minute im Hintergrund wieder sperren
+function lockCfg() { try { return JSON.parse(localStorage.getItem(LKEY) || 'null'); } catch (e) { return null; } }
+function setLockCfg(c) { try { if (c) localStorage.setItem(LKEY, JSON.stringify(c)); else localStorage.removeItem(LKEY); } catch (e) {} }
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rnd = n => crypto.getRandomValues(new Uint8Array(n));
+async function pinHash(pin, salt) {
+  const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unb64(salt), iterations: 150000, hash: 'SHA-256' }, k, 256));
+}
+const faceIdPossible = () => !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext);
+async function faceIdAvailable() { try { return faceIdPossible() && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch (e) { return false; } }
+async function faceIdCreate() {
+  const cred = await navigator.credentials.create({ publicKey: {
+    challenge: rnd(32), rp: { name: 'Marko Orga' },
+    user: { id: rnd(16), name: 'marko-orga', displayName: 'Marko Orga' },
+    pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+    authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+    timeout: 60000, attestation: 'none' } });
+  return b64(cred.rawId);
+}
+async function faceIdCheck(credId) {
+  const r = await navigator.credentials.get({ publicKey: { challenge: rnd(32), allowCredentials: [{ type: 'public-key', id: unb64(credId) }], userVerification: 'required', timeout: 60000 } });
+  // Nur wenn das Gerät die Person geprüft hat (Face ID / Touch ID / Code), ist das "UV"-Bit gesetzt
+  const flags = new Uint8Array(r.response.authenticatorData)[32];
+  return !!(flags & 0x04);
+}
+
+let locked = false, hiddenAt = 0;
+// Fehlversuche bleiben auch nach Neustart der App gespeichert
+let pinTries = 0, pinWaitUntil = 0;
+try { const t = JSON.parse(localStorage.getItem('marcoorga.locktries') || '{}'); pinTries = t.n || 0; pinWaitUntil = t.until || 0; } catch (e) {}
+const saveTries = () => { try { localStorage.setItem('marcoorga.locktries', JSON.stringify({ n: pinTries, until: pinWaitUntil })); } catch (e) {} };
+function showLock() {
+  const c = lockCfg(); if (!c) return unlock();
+  locked = true; document.documentElement.classList.add('locked');
+  const el = $('#lock');
+  el.innerHTML = `<div class="lk">
+      <img src="icon-192.png" alt="" class="lkicon">
+      <h2>Marko Orga</h2>
+      <p class="lkmsg" id="lkMsg">Gesperrt</p>
+      ${c.cred ? `<button class="btn primary lkbtn" id="lkFace">Mit Face ID entsperren</button>` : ''}
+      <div class="pin" id="lkPin" ${c.cred ? 'hidden' : ''}>
+        <div class="dots" id="lkDots">${'<i></i>'.repeat(c.len || 4)}</div>
+        <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '', 0, '⌫'].map(k => k === '' ? '<span></span>' : `<button data-k="${k}">${k}</button>`).join('')}</div>
+      </div>
+      ${c.cred ? `<button class="linkbtn" id="lkUsePin">Mit PIN entsperren</button>` : ''}
+      <div><button class="linkbtn" id="lkForgot">PIN vergessen?</button></div>
+    </div>`;
+  let entry = '';
+  const dots = () => el.querySelectorAll('#lkDots i').forEach((d, i) => d.classList.toggle('on', i < entry.length));
+  el.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+    const msg = el.querySelector('#lkMsg');
+    if (Date.now() < pinWaitUntil) { msg.textContent = 'Zu viele Versuche – bitte ' + Math.ceil((pinWaitUntil - Date.now()) / 1000) + ' s warten'; return; }
+    const k = b.dataset.k;
+    if (k === '⌫') { entry = entry.slice(0, -1); return dots(); }
+    if (entry.length >= (c.len || 4)) return;
+    entry += k; dots();
+    if (entry.length === (c.len || 4)) {
+      const ok = (await pinHash(entry, c.salt)) === c.hash;
+      if (ok) { pinTries = 0; pinWaitUntil = 0; saveTries(); unlock(); return; }
+      pinTries++; entry = ''; dots();
+      if (pinTries >= 5) { pinWaitUntil = Date.now() + 30000 * Math.pow(2, Math.min(4, pinTries - 5)); msg.textContent = 'Falsche PIN – bitte kurz warten'; }
+      else msg.textContent = 'Falsche PIN, noch einmal';
+      saveTries();
+      el.querySelector('#lkDots').classList.add('shake'); setTimeout(() => { const d = el.querySelector('#lkDots'); if (d) d.classList.remove('shake'); }, 400);
+    }
+  });
+  const fb = el.querySelector('#lkFace');
+  if (fb) fb.onclick = async () => {
+    const msg = el.querySelector('#lkMsg');
+    try { if (await faceIdCheck(c.cred)) return unlock(); msg.textContent = 'Nicht erkannt'; }
+    catch (e) { msg.textContent = e && e.name === 'NotAllowedError' ? 'Abgebrochen – noch einmal tippen oder PIN nutzen' : 'Face ID geht gerade nicht – bitte PIN nutzen'; }
+  };
+  el.querySelector('#lkForgot').onclick = () => showForgot();
+  const up = el.querySelector('#lkUsePin');
+  if (up) up.onclick = () => { el.querySelector('#lkPin').hidden = false; up.remove(); if (fb) fb.classList.remove('primary'); };
+}
+/* ---------- PIN vergessen ---------- */
+const CODE_ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // ohne 0/O, 1/I
+function newRecoveryCode() { const r = rnd(12); let c = ''; for (let i = 0; i < 12; i++) { c += CODE_ALPHA[r[i] % 32]; if (i === 3 || i === 7) c += '-'; } return c; }
+const normCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0').replace(/I/g, '1');
+async function attachRecovery(cfg) {
+  const code = newRecoveryCode(); cfg.rsalt = b64(rnd(16)); cfg.rhash = await pinHash(normCode(code), cfg.rsalt); return code;
+}
+function showForgot() {
+  const c = lockCfg(); if (!c) return unlock();
+  const el = $('#lock');
+  el.innerHTML = `<div class="lk" style="text-align:left">
+      <h2 style="text-align:center">PIN vergessen?</h2>
+      <p class="lkmsg" id="fgMsg" style="text-align:center">Wähle einen Weg:</p>
+      ${c.cred ? `<button class="btn primary lkbtn" id="fgFace">1. Mit Face ID bestätigen</button><div class="hint" style="margin:6px 0 14px">Dann legst du eine neue PIN fest.</div>` : ''}
+      ${c.rhash ? `<button class="btn lkbtn" id="fgCode">${c.cred ? '2' : '1'}. Wiederherstellungscode eingeben</button>
+        <div id="fgCodeBox" hidden style="margin-top:8px"><input class="field" id="fgCodeIn" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" style="letter-spacing:.12em;text-align:center"><button class="btn primary lkbtn" id="fgCodeOk" style="margin-top:8px">Prüfen</button></div>
+        <div class="hint" style="margin:6px 0 14px">Den Code hast du beim Einrichten der Sperre bekommen.</div>` : ''}
+      <button class="btn danger lkbtn" id="fgReset">Letzter Ausweg: App zurücksetzen</button>
+      <div class="hint" style="margin-top:6px">Löscht alle Termine, Notizen, E-Mails und PDFs auf diesem Handy.</div>
+      <div style="text-align:center"><button class="linkbtn" id="fgBack">Zurück</button></div>
+    </div>`;
+  const msg = el.querySelector('#fgMsg');
+  el.querySelector('#fgBack').onclick = showLock;
+  const ff = el.querySelector('#fgFace');
+  if (ff) ff.onclick = async () => {
+    try { if (await faceIdCheck(c.cred)) return newPinScreen('Face ID bestätigt.'); msg.textContent = 'Nicht erkannt.'; }
+    catch (e) { msg.textContent = 'Face ID hat nicht geklappt. Nimm den Wiederherstellungscode.'; }
+  };
+  const fc = el.querySelector('#fgCode');
+  if (fc) fc.onclick = () => { el.querySelector('#fgCodeBox').hidden = false; el.querySelector('#fgCodeIn').focus(); };
+  const fo = el.querySelector('#fgCodeOk');
+  if (fo) fo.onclick = async () => {
+    if (Date.now() < pinWaitUntil) return (msg.textContent = 'Zu viele Versuche – bitte ' + Math.ceil((pinWaitUntil - Date.now()) / 1000) + ' s warten');
+    const v = normCode(el.querySelector('#fgCodeIn').value);
+    if (v.length !== 12) return (msg.textContent = 'Der Code hat 12 Zeichen.');
+    if ((await pinHash(v, c.rsalt)) === c.rhash) { pinTries = 0; pinWaitUntil = 0; saveTries(); return newPinScreen('Code richtig.'); }
+    pinTries++; if (pinTries >= 5) pinWaitUntil = Date.now() + 30000 * Math.pow(2, Math.min(4, pinTries - 5)); saveTries();
+    msg.textContent = 'Der Code stimmt nicht.';
+  };
+  el.querySelector('#fgReset').onclick = () => {
+    el.innerHTML = `<div class="lk"><h2>App zurücksetzen</h2>
+      <p class="lkmsg" style="color:var(--red)">Alle Daten in Marko Orga auf diesem Handy werden gelöscht. Das kann nicht rückgängig gemacht werden.</p>
+      <p class="guide">Zum Bestätigen <b>LÖSCHEN</b> eintippen:</p>
+      <input class="field" id="rsIn" autocapitalize="characters" autocomplete="off" style="text-align:center">
+      <button class="btn danger lkbtn" id="rsOk" style="margin-top:10px">Alles löschen</button>
+      <div><button class="linkbtn" id="rsBack">Abbrechen</button></div></div>`;
+    el.querySelector('#rsBack').onclick = showForgot;
+    el.querySelector('#rsOk').onclick = async () => {
+      if (el.querySelector('#rsIn').value.trim().toUpperCase() !== 'LÖSCHEN') return toast('Bitte LÖSCHEN eintippen');
+      try { Object.keys(localStorage).filter(k => k.startsWith('marcoorga.')).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      try { indexedDB.deleteDatabase('marcoorga'); } catch (e) {}
+      location.reload();
+    };
+  };
+}
+function newPinScreen(note) {
+  const el = $('#lock');
+  el.innerHTML = `<div class="lk"><h2>Neue PIN</h2><p class="lkmsg" id="npMsg">${esc(note)} Lege eine neue PIN fest.</p>
+    <input class="field" id="np1" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Neue PIN (4 Ziffern)" style="letter-spacing:.4em;font-size:22px;text-align:center">
+    <input class="field" id="np2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="Wiederholen" style="letter-spacing:.4em;font-size:22px;text-align:center;margin-top:8px">
+    <button class="btn primary lkbtn" id="npOk" style="margin-top:12px">Speichern & entsperren</button></div>`;
+  el.querySelector('#npOk').onclick = async () => {
+    const m = el.querySelector('#npMsg'), a = el.querySelector('#np1').value.trim(), b = el.querySelector('#np2').value.trim();
+    const err = pinProblem(a, b); if (err) return (m.textContent = err);
+    const c = lockCfg(); c.salt = b64(rnd(16)); c.hash = await pinHash(a, c.salt);
+    const code = await attachRecovery(c); setLockCfg(c);
+    showRecoveryCode(code, () => { unlock(); toast('Neue PIN gespeichert'); });
+  };
+}
+function pinProblem(p1, p2) {
+  if (!/^\d{4}$/.test(p1)) return 'Bitte genau 4 Ziffern eingeben.';
+  if (p1 !== p2) return 'Die beiden PINs sind nicht gleich.';
+  if (/^(\d)\1{3}$|^1234$|^4321$|^0000$/.test(p1)) return 'Diese PIN ist zu leicht zu erraten.';
+  return '';
+}
+function showRecoveryCode(code, done) {
+  const el = $('#lock'); document.documentElement.classList.add('locked');
+  el.innerHTML = `<div class="lk"><h2>Dein Wiederherstellungscode</h2>
+    <p class="guide">Falls du die PIN vergisst und Face ID nicht geht, kommst du damit wieder rein. <b>Er wird nur jetzt angezeigt.</b></p>
+    <div class="rcode" id="rcCode">${esc(code)}</div>
+    <button class="btn lkbtn" id="rcCopy">Kopieren</button>
+    <p class="hint" style="text-align:left">Am besten aufschreiben und gut aufheben – oder in der Notizen-App oder im iPhone-Passwörter-App sichern. Nicht in Marko Orga selbst speichern.</p>
+    <label class="rcok"><input type="checkbox" id="rcChk"> Ich habe den Code gesichert</label>
+    <button class="btn primary lkbtn" id="rcDone" disabled style="margin-top:10px">Weiter</button></div>`;
+  el.querySelector('#rcCopy').onclick = async () => { const ok = await copyText(code); el.querySelector('#rcCopy').textContent = ok ? 'Kopiert ✓' : 'Bitte abschreiben'; };
+  const chk = el.querySelector('#rcChk'), d = el.querySelector('#rcDone');
+  chk.onchange = () => { d.disabled = !chk.checked; };
+  d.onclick = () => { el.innerHTML = ''; document.documentElement.classList.remove('locked'); done && done(); };
+}
+function unlock() {
+  locked = false; document.documentElement.classList.remove('locked'); $('#lock').innerHTML = '';
+  render(); checkReminders();
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (lockCfg() && !locked && hiddenAt && Date.now() - hiddenAt > LOCK_AFTER) { closeSheet(); showLock(); }
+});
+async function openLockSetup() {
+  const c = lockCfg(), avail = await faceIdAvailable();
+  const s = openSheet(`<div class="sh"><h2>Sperre</h2><button class="iconbtn" id="lsClose" aria-label="Schließen">${ICON.close}</button></div>
+    <p class="guide">${c ? `Die Sperre ist <b>eingeschaltet</b>${c.cred ? ' (Face ID + PIN)' : ' (nur PIN)'}. Die App sperrt sich beim Öffnen und nach 1 Minute im Hintergrund.` : 'Beim Öffnen fragt Marko Orga nach Face ID. Falls Face ID nicht klappt, geht es mit einer PIN.'}</p>
+    ${c ? `<div class="actions"><button class="btn danger" id="lsOff">Sperre ausschalten</button><button class="btn" id="lsNew">Neu einrichten</button><button class="btn full" id="lsCode">Neuen Wiederherstellungscode erstellen</button></div>`
+        : `<div class="lbl">1. PIN als Ersatz festlegen (4 Ziffern)</div>
+           <input class="field" id="lsPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="z. B. 2580" style="letter-spacing:.4em;font-size:22px">
+           <input class="field" id="lsPin2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="PIN wiederholen" style="letter-spacing:.4em;font-size:22px;margin-top:8px">
+           <div class="lbl">2. Face ID einrichten</div>
+           <p class="guide">${avail ? 'Nach „Einschalten“ fragt das iPhone einmal nach Face ID.' : 'Face ID ist hier nicht verfügbar – es wird nur die PIN genutzt. (Auf dem iPhone geht es, wenn die App über Safari auf dem Home-Bildschirm liegt.)'}</p>
+           <button class="btn primary" id="lsOn" style="width:100%">Sperre einschalten</button>`}
+    <div class="hint" id="lsMsg"></div>`);
+  const msg = s.querySelector('#lsMsg');
+  s.querySelector('#lsClose').onclick = closeSheet;
+  const on = s.querySelector('#lsOn');
+  if (on) on.onclick = async () => {
+    const p1 = s.querySelector('#lsPin').value.trim(), p2 = s.querySelector('#lsPin2').value.trim();
+    const perr = pinProblem(p1, p2); if (perr) return (msg.textContent = perr);
+    const salt = b64(rnd(16)), cfg = { len: 4, salt, hash: await pinHash(p1, salt), cred: null };
+    if (avail) {
+      try { cfg.cred = await faceIdCreate(); }
+      catch (e) { if (!(await ask('Face ID konnte nicht eingerichtet werden. Sperre nur mit PIN einschalten?', 'Nur PIN'))) return; }
+    }
+    const code = await attachRecovery(cfg);
+    setLockCfg(cfg); closeSheet();
+    showRecoveryCode(code, () => toast(cfg.cred ? 'Face ID-Sperre ist eingeschaltet' : 'PIN-Sperre ist eingeschaltet'));
+  };
+  const off = s.querySelector('#lsOff');
+  if (off) off.onclick = async () => { if (!(await ask('Sperre wirklich ausschalten? Dann kann jeder mit dem Handy die App öffnen.', 'Ausschalten', true))) return; setLockCfg(null); closeSheet(); toast('Sperre ausgeschaltet'); };
+  const lc = s.querySelector('#lsCode');
+  if (lc) lc.onclick = async () => {
+    if (!(await ask('Neuen Code erstellen? Der alte Code gilt dann nicht mehr.', 'Erstellen'))) return;
+    const cfg = lockCfg(); const code = await attachRecovery(cfg); setLockCfg(cfg); closeSheet(); showRecoveryCode(code, () => toast('Neuer Code gespeichert'));
+  };
+  const nw = s.querySelector('#lsNew');
+  if (nw) nw.onclick = () => { setLockCfg(null); closeSheet(); setTimeout(openLockSetup, 280); };
+}
+
+/* ================= Sprechhilfe ================= */
+const TIPS = ['Einfach reden, z.\u00a0B. „Morgen 17 Uhr Zahnarzt“', '„Ich muss noch Getränke bestellen“ → To-Dos', '„Idee: Eiskaffee auf die Karte“ → Notizen', 'Mit Datum oder Uhrzeit → Kalender', 'Sicher gehen: am Anfang „Notiz“, „To-Do“ oder „Kalender“ sagen'];
+let tipI = 0;
+setInterval(() => { const h = document.getElementById('hSub'); if (h && !document.hidden) { h.style.opacity = 0; setTimeout(() => { h.textContent = TIPS[(tipI + 1) % TIPS.length]; h.style.opacity = 1; }, 400); }
+  const el = $('#tip'); if (!el || document.hidden) return; el.style.opacity = 0; setTimeout(() => { tipI = (tipI + 1) % TIPS.length; el.textContent = TIPS[tipI]; el.style.opacity = 1; }, 400); }, 6000);
+
+/* ================= Start ================= */
+load(); purgeTrash(); render();
+if (lockCfg()) showLock(); else checkReminders();
+setInterval(checkReminders, 20000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !locked) { render(); checkReminders(); } });
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+}
+</script>
+</body>
+</html>
